@@ -51,3 +51,21 @@
       </tbody>
       </table>
 
+# tibbles are formatted with pillar, as they print
+
+    Code
+      cat(html)
+    Output
+      <table class="dataframe">
+      <caption>A tibble: 3 × 3</caption>
+      <thead>
+      <tr><th scope="col">a</th><th scope="col">b</th><th scope="col">l</th></tr>
+      <tr><th scope="col">&lt;dbl&gt;</th><th scope="col">&lt;chr&gt;</th><th scope="col">&lt;list&gt;</th></tr>
+      </thead>
+      <tbody>
+      <tr><td>1.23</td><td>x</td><td>&lt;int [3]&gt;</td></tr>
+      <tr><td>-22.5</td><td>&lt;NA&gt;</td><td>&lt;chr [1]&gt;</td></tr>
+      <tr><td>NA</td><td>zz</td><td>&lt;NULL&gt;</td></tr>
+      </tbody>
+      </table>
+

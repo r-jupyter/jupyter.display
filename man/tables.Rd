@@ -41,6 +41,14 @@ each column of a data frame under its name. Large tables show their
 first and last rows and columns.
 }
 
+The table follows what \code{print()} writes. Data frames and matrices are
+formatted with base R's \code{format()}. Tibbles, and other classes built on
+them, are formatted with \href{https://pillar.r-lib.org}{pillar}, as they print:
+their caption is \code{\link[pillar:tbl_sum]{pillar::tbl_sum()}}, with the groups of grouped data for
+example, the types of their columns \code{\link[pillar:type_sum]{pillar::type_sum()}}, and their cells
+\code{\link[pillar:pillar_shaft]{pillar::pillar_shaft()}}, with as many significant digits as
+\code{pillar.sigfig} says.
+
 These are methods of \code{\link[hera:mime_bundle]{hera::mime_bundle()}} and \code{\link[hera:mime_types]{hera::mime_types()}},
 registered when jupyter.display is loaded.
 }
