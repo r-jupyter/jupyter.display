@@ -56,7 +56,8 @@ the settings of \code{x}'s subclasses too, and leave everything to
 \item an opt-in when the class is one of R's own, such as data frames: on
 while jupyter.display is attached, never because another package
 loaded it;
-\item a row here. A test checks that the methods registered and the rows
+\item a row here, with a name for the representation, as frontends offer it,
+and a description, type and default for each option. A test checks that the methods registered and the rows
 listed are the same classes, and that each can be turned off.
 }
 

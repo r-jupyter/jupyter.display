@@ -18,6 +18,12 @@
   its own: `display_disable("tbl_df")` shows tibbles as text, and leaves
   other data frames tables.
 
+* Frontends with the optional JupyterLab extension jupyterlab-r-display
+  show the classes represented and their settings, and change them, over
+  the display protocol (r-jupyter/roadmap#24). jupyter.display declares the
+  feature with its extension optional, so `jupyter::jupyter_sitrep()`
+  reports it as working without it.
+
 * Data frames, tibbles and matrices are HTML tables, with their dimensions
   and column types, and the first and last rows and columns of large ones
   (`max_rows` and `max_cols` of `display_options()`). Tables are on when

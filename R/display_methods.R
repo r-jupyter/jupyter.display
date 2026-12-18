@@ -30,7 +30,8 @@
 #' * an opt-in when the class is one of R's own, such as data frames: on
 #'   while jupyter.display is attached, never because another package
 #'   loaded it;
-#' * a row here. A test checks that the methods registered and the rows
+#' * a row here, with a name for the representation, as frontends offer it,
+#'   and a description, type and default for each option. A test checks that the methods registered and the rows
 #'   listed are the same classes, and that each can be turned off.
 #'
 #' A package that represents its own classes doesn't need jupyter.display:
@@ -72,9 +73,12 @@ display_methods <- function() {
 
 # An option of representations that is a number, at least 1. Defined before
 # `representations`, which uses it when the package is built.
-count_option <- function(default) {
+count_option <- function(default, description) {
   list(
     default = default,
+    description = description,
+    type = "integer",
+    minimum = 1L,
     check = function(value, name) {
       if (
         !is.numeric(value) ||
@@ -93,6 +97,7 @@ count_option <- function(default) {
 representations <- list(
   tables = list(
     classes = c("data.frame", "matrix"),
+    provider = "table",
     mime_types = c("text/plain", "text/html"),
     approach = paste(
       "HTML table, with the dimensions and column types;",
@@ -100,12 +105,13 @@ representations <- list(
     ),
     opt_in = TRUE,
     options = list(
-      max_rows = count_option(60L),
-      max_cols = count_option(20L)
+      max_rows = count_option(60L, "The most rows a table shows"),
+      max_cols = count_option(20L, "The most columns a table shows")
     )
   ),
   tags = list(
     classes = c("shiny.tag", "shiny.tag.list"),
+    provider = "page",
     mime_types = c("text/plain", "text/html"),
     approach = paste(
       "Standalone HTML page, shown isolated,",
