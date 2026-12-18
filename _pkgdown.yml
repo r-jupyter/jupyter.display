@@ -1,0 +1,13 @@
+url: https://r-jupyter.github.io/jupyter.display/
+
+# The look, the navigation bar and the footer of every r-jupyter site:
+# https://github.com/r-jupyter/jupyter.pkgdown
+template:
+  package: jupyter.pkgdown
+  bootstrap: 5
+
+reference:
+  - title: Representations
+    desc: How everyday R values show in notebooks.
+    contents:
+      - tags

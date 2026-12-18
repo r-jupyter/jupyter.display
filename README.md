@@ -1,0 +1,36 @@
+# jupyter.display
+
+<!-- badges: start -->
+[![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
+[![R-CMD-check](https://github.com/r-jupyter/jupyter.display/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/r-jupyter/jupyter.display/actions/workflows/R-CMD-check.yaml)
+<!-- badges: end -->
+
+Rich representations of everyday R values in Jupyter notebooks, through
+the [xeus-r](https://github.com/jupyter-xeus/xeus-r) kernel, starting with
+[htmltools](https://rstudio.github.io/htmltools/) tags as HTML. Without it,
+values show as `print()` writes them.
+
+> [!NOTE]
+> Experimental, and not released. It needs the next release of xeus-r,
+> 1.0.0, and of hera, which are not out yet either.
+
+```r
+library(jupyter.display)
+
+htmltools::tags$p("Hello ", htmltools::tags$b("world"))
+```
+
+The representations are methods of the generics of
+[hera](https://github.com/r-jupyter/hera), `mime_bundle()` and
+`mime_types()`. They are standard MIME types, `text/html` and `text/plain`,
+which JupyterLab renders without an extension. `text/plain` stays what
+`print()` writes, so Jupyter console and logs are unchanged.
+
+## Installation
+
+```r
+pak::pak("r-jupyter/jupyter.display")
+```
+
+See [r-jupyter/roadmap#23](https://github.com/r-jupyter/roadmap/issues/23)
+for its design, and what it will represent next.

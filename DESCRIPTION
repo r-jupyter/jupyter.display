@@ -1,0 +1,35 @@
+Package: jupyter.display
+Title: Rich Representations of Everyday R Values in 'Jupyter'
+Version: 0.0.0.9000
+Authors@R: c(
+    person("Romain", "François", email = "romain@tada.science",
+        role = c("aut", "cre")),
+    person("tada.science", role = "cph")
+  )
+Description: Represent everyday R values in 'Jupyter' notebooks run by the
+    'xeus-r' kernel, as frontends such as 'JupyterLab' show them richly:
+    'htmltools' tags as 'HTML'.
+    The representations are methods of the generics of the 'hera' package,
+    and need no frontend extension. Without the package, values show as
+    print() writes them.
+License: MIT + file LICENSE
+URL: https://r-jupyter.github.io/jupyter.display/, https://github.com/r-jupyter/jupyter.display
+BugReports: https://github.com/r-jupyter/jupyter.display/issues
+Encoding: UTF-8
+Depends:
+    R (>= 4.5.0)
+Imports:
+    base64enc,
+    hera (>= 1.0.0),
+    htmltools
+Suggests:
+    jsonlite,
+    testthat (>= 3.0.0),
+    withr
+Remotes:
+    r-jupyter/hera
+Config/Needs/website: r-jupyter/jupyter.pkgdown
+Config/testthat/edition: 3
+Config/jupyter/feature: Rich display
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.1.2
