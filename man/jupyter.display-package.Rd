@@ -6,7 +6,7 @@
 \alias{jupyter.display-package}
 \title{jupyter.display: Rich Representations of Everyday R Values in 'Jupyter'}
 \description{
-Represent everyday R values in 'Jupyter' notebooks run by the 'xeus-r' kernel, as frontends such as 'JupyterLab' show them richly: 'htmltools' tags as 'HTML'. The representations are methods of the generics of the 'hera' package, and need no frontend extension. Without the package, values show as print() writes them.
+Represent everyday R values in 'Jupyter' notebooks run by the 'xeus-r' kernel, as frontends such as 'JupyterLab' show them richly: data frames and matrices as tables, and 'htmltools' tags as 'HTML'. The representations are methods of the generics of the 'hera' package, and need no frontend extension. Without the package, values show as print() writes them.
 }
 \seealso{
 Useful links:

@@ -13,6 +13,7 @@ extension.
 
 - `R/tags.R`: htmltools tags, as a standalone page with their HTML
   dependencies inlined.
+- `R/tables.R`: data frames, tibbles and matrices as HTML tables, opt-in.
 
 ## Build and check
 

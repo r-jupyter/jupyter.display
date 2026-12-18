@@ -10,4 +10,5 @@ reference:
   - title: Representations
     desc: How everyday R values show in notebooks.
     contents:
+      - tables
       - tags

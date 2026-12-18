@@ -8,7 +8,7 @@ Authors@R: c(
   )
 Description: Represent everyday R values in 'Jupyter' notebooks run by the
     'xeus-r' kernel, as frontends such as 'JupyterLab' show them richly:
-    'htmltools' tags as 'HTML'.
+    data frames and matrices as tables, and 'htmltools' tags as 'HTML'.
     The representations are methods of the generics of the 'hera' package,
     and need no frontend extension. Without the package, values show as
     print() writes them.
@@ -25,6 +25,7 @@ Imports:
 Suggests:
     jsonlite,
     testthat (>= 3.0.0),
+    tibble,
     withr
 Remotes:
     r-jupyter/hera

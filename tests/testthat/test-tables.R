@@ -1,0 +1,163 @@
+local_tables <- function(on = TRUE, .local_envir = parent.frame()) {
+  withr::local_options(jupyter.display.tables = on, .local_envir = .local_envir)
+}
+
+test_that("data frames stay text unless tables are on", {
+  local_tables(FALSE)
+  x <- data.frame(x = 1:2)
+
+  expect_identical(mime_types(x), "text/plain")
+  expect_named(mime_bundle(x)$data, "text/plain")
+  expect_named(mime_bundle(x, c("text/plain", "text/html"))$data, "text/plain")
+})
+
+test_that("tables are on when jupyter.display is attached", {
+  withr::local_options(jupyter.display.tables = NULL)
+  local_mocked_bindings(is_attached = function() TRUE)
+
+  expect_true(tables_enabled())
+})
+
+test_that("tables are off when jupyter.display is only loaded", {
+  withr::local_options(jupyter.display.tables = NULL)
+  local_mocked_bindings(is_attached = function() FALSE)
+
+  expect_false(tables_enabled())
+})
+
+test_that("a data frame is a table, and text as print() writes it", {
+  local_tables()
+  x <- data.frame(x = c(1.5, 22), y = c("a", NA))
+
+  expect_identical(mime_types(x), c("text/plain", "text/html"))
+
+  bundle <- mime_bundle(x)
+  expect_identical(
+    bundle$data[["text/plain"]],
+    paste(capture.output(print(x)), collapse = "\n")
+  )
+  expect_snapshot(cat(bundle$data[["text/html"]]))
+})
+
+test_that("text/plain is hera's, the kernel's text, in a kernel", {
+  local_tables()
+  hera::local_mock_kernel()
+  x <- data.frame(x = 1:2)
+
+  expect_identical(
+    mime_bundle(x)$data[["text/plain"]],
+    paste(capture.output(print(x)), collapse = "\n")
+  )
+})
+
+test_that("cells and names are escaped", {
+  local_tables()
+  x <- data.frame(`<b>` = "a & <i>", check.names = FALSE)
+
+  html <- mime_bundle(x)$data[["text/html"]]
+  expect_match(html, "&lt;b&gt;", fixed = TRUE)
+  expect_match(html, "a &amp; &lt;i&gt;", fixed = TRUE)
+  expect_no_match(html, "<i>", fixed = TRUE)
+})
+
+test_that("columns show their type", {
+  local_tables()
+  x <- data.frame(
+    lgl = TRUE,
+    int = 1L,
+    dbl = 1.5,
+    chr = "a",
+    fct = factor("a"),
+    ord = factor("a", ordered = TRUE),
+    date = as.Date("2026-12-18"),
+    dttm = as.POSIXct("2026-12-18 12:00:00", tz = "UTC"),
+    cpl = 1i
+  )
+  x$list <- list(1:3)
+
+  html <- mime_bundle(x)$data[["text/html"]]
+  for (type in names(x)) {
+    expect_match(html, sprintf("&lt;%s&gt;", type), fixed = TRUE)
+  }
+  expect_match(html, "<td>2026-12-18</td>", fixed = TRUE)
+  expect_match(html, "<td>&lt;int [3]&gt;</td>", fixed = TRUE)
+})
+
+test_that("tibbles are tables without row names", {
+  skip_if_not_installed("tibble")
+  local_tables()
+  x <- tibble::tibble(x = 1:2, y = c("a", "b"))
+
+  html <- mime_bundle(x)$data[["text/html"]]
+  expect_match(html, "<caption>A tibble: 2 \u00d7 2</caption>", fixed = TRUE)
+  expect_no_match(html, 'scope="row"', fixed = TRUE)
+})
+
+test_that("large data frames show their first and last rows and columns", {
+  local_tables()
+  withr::local_options(
+    jupyter.display.max_rows = 4,
+    jupyter.display.max_cols = 3
+  )
+  x <- as.data.frame(matrix(seq_len(100), nrow = 10))
+
+  html <- mime_bundle(x)$data[["text/html"]]
+  expect_snapshot(cat(html))
+  expect_match(html, "A data frame: 10 \u00d7 10", fixed = TRUE)
+})
+
+test_that("empty data frames are tables", {
+  local_tables()
+
+  expect_match(
+    mime_bundle(data.frame())$data[["text/html"]],
+    "A data frame: 0 \u00d7 0",
+    fixed = TRUE
+  )
+  expect_match(
+    mime_bundle(data.frame(x = integer()))$data[["text/html"]],
+    "A data frame: 0 \u00d7 1",
+    fixed = TRUE
+  )
+})
+
+test_that("limits must be numbers, at least 1", {
+  local_tables()
+  withr::local_options(jupyter.display.max_rows = 0)
+
+  expect_error(
+    mime_bundle(data.frame(x = 1)),
+    "jupyter.display.max_rows",
+    fixed = TRUE
+  )
+})
+
+test_that("a matrix is a table, with its type in the caption", {
+  local_tables()
+  x <- matrix(c(1.5, 2, 3, 4), 2, dimnames = list(c("a", "b"), c("u", "v")))
+
+  bundle <- mime_bundle(x)
+  expect_identical(mime_types(x), c("text/plain", "text/html"))
+  expect_identical(
+    bundle$data[["text/plain"]],
+    paste(capture.output(print(x)), collapse = "\n")
+  )
+  expect_snapshot(cat(bundle$data[["text/html"]]))
+})
+
+test_that("a matrix without dimnames has no header or row names", {
+  local_tables()
+  x <- matrix(c("a", NA, "c", "d"), 2)
+
+  html <- mime_bundle(x)$data[["text/html"]]
+  expect_match(html, "A matrix: 2 \u00d7 2 of type chr", fixed = TRUE)
+  expect_no_match(html, "<thead>", fixed = TRUE)
+  expect_no_match(html, "<th", fixed = TRUE)
+  expect_match(html, "<td>NA</td>", fixed = TRUE)
+})
+
+test_that("matrices stay text unless tables are on", {
+  local_tables(FALSE)
+
+  expect_identical(mime_types(diag(2)), "text/plain")
+})

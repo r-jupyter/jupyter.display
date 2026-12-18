@@ -6,7 +6,8 @@
 <!-- badges: end -->
 
 Rich representations of everyday R values in Jupyter notebooks, through
-the [xeus-r](https://github.com/jupyter-xeus/xeus-r) kernel, starting with
+the [xeus-r](https://github.com/jupyter-xeus/xeus-r) kernel: data frames,
+tibbles and matrices as tables, and
 [htmltools](https://rstudio.github.io/htmltools/) tags as HTML. Without it,
 values show as `print()` writes them.
 
@@ -17,6 +18,7 @@ values show as `print()` writes them.
 ```r
 library(jupyter.display)
 
+head(mtcars)
 htmltools::tags$p("Hello ", htmltools::tags$b("world"))
 ```
 
@@ -25,6 +27,11 @@ The representations are methods of the generics of
 `mime_types()`. They are standard MIME types, `text/html` and `text/plain`,
 which JupyterLab renders without an extension. `text/plain` stays what
 `print()` writes, so Jupyter console and logs are unchanged.
+
+Tables change how every data frame shows: they are on when jupyter.display
+is attached, by `library(jupyter.display)` or `library(jupyter)`, and not
+when another package only loads it. The `jupyter.display.tables` option
+turns them on or off whatever is attached.
 
 ## Installation
 
