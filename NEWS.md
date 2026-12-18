@@ -5,7 +5,9 @@
   documentation is the contract for adding a representation.
 
 * Each representation can be turned off with its option, such as
-  `options(jupyter.display.tags = FALSE)`, which leaves the others on.
+  `options(jupyter.display.tags = FALSE)`, which leaves the others on, and
+  all of them with `options(jupyter.display = FALSE)`. The kernel no longer
+  has its own, `jupyter.rich_display` (jupyter-xeus/xeus-r#370).
 
 * Data frames, tibbles and matrices are HTML tables, with their dimensions
   and column types, and the first and last rows and columns of large ones

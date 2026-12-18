@@ -25,22 +25,31 @@ jupyter.display is attached.
 MIME types it represents them as, its approach, and the option that
 turns it on or off.
 }
-\section{Turning a representation on or off}{
+\section{Turning representations on or off}{
 
 Each representation has an option, \verb{jupyter.display.<name>}, such as
-\code{jupyter.display.tables}:
+\code{jupyter.display.tables}, and the \code{jupyter.display} option is for all of
+them. A representation's own option decides when it is set, and
+\code{jupyter.display} otherwise:
 \itemize{
 \item \code{FALSE}: off. Values of its classes show as \code{print()} writes them, as
 without jupyter.display.
 \item \code{TRUE}: on, also for an opt-in representation while jupyter.display
 isn't attached.
-\item Unset: on, or for an opt-in representation, on while jupyter.display is
-attached.
+\item Neither set: on, or for an opt-in representation, on while
+jupyter.display is attached.
 }
 
 \if{html}{\out{<div class="sourceCode r">}}\preformatted{# htmltools tags as their HTML source, but tables still on.
 options(jupyter.display.tags = FALSE)
+
+# Every value as print() writes it, but data frames as tables.
+options(jupyter.display = FALSE, jupyter.display.tables = TRUE)
 }\if{html}{\out{</div>}}
+
+The kernel shows a value richly only through \code{mime_bundle()} methods:
+packages that give classes their own, such as jupyter.htmlwidgets, have
+their own ways to turn them off.
 }
 
 \section{Adding a representation}{
@@ -53,8 +62,9 @@ A class joins jupyter.display with:
 the kernel's text, or what \code{print()} writes;
 \item only the MIME types asked for in \code{mimetypes} computed;
 \item text from the value escaped before it goes into HTML;
-\item an option: the methods ask \verb{display_enabled(<name>)}, and leave
-everything to \code{NextMethod()} when it is off;
+\item an option: the methods ask \verb{display_enabled(<name>)}, which reads it and
+\code{jupyter.display}, and leave everything to \code{NextMethod()} when it is
+off;
 \item an opt-in when the class is one of R's own, such as data frames: on
 while jupyter.display is attached, never because another package
 loaded it;

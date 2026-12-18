@@ -66,3 +66,18 @@ test_that("without options, opt-in ones are on only while attached", {
   local_mocked_bindings(is_attached = function() TRUE)
   expect_true(all(display_methods()$enabled))
 })
+
+test_that("the jupyter.display option is for all, unless their own is set", {
+  local_all(NULL)
+  withr::local_options(jupyter.display = FALSE)
+  expect_false(any(display_methods()$enabled))
+  expect_identical(mime_types(htmltools::p("a")), "text/plain")
+
+  withr::local_options(jupyter.display.tables = TRUE)
+  methods <- display_methods()
+  expect_identical(methods$class[methods$enabled], c("data.frame", "matrix"))
+
+  withr::local_options(jupyter.display = TRUE, jupyter.display.tables = NULL)
+  local_mocked_bindings(is_attached = function() FALSE)
+  expect_true(all(display_methods()$enabled))
+})

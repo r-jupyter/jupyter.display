@@ -5,21 +5,30 @@
 #' MIME types it represents them as, its approach, and the option that
 #' turns it on or off.
 #'
-#' @section Turning a representation on or off:
+#' @section Turning representations on or off:
 #' Each representation has an option, `jupyter.display.<name>`, such as
-#' `jupyter.display.tables`:
+#' `jupyter.display.tables`, and the `jupyter.display` option is for all of
+#' them. A representation's own option decides when it is set, and
+#' `jupyter.display` otherwise:
 #'
 #' * `FALSE`: off. Values of its classes show as `print()` writes them, as
 #'   without jupyter.display.
 #' * `TRUE`: on, also for an opt-in representation while jupyter.display
 #'   isn't attached.
-#' * Unset: on, or for an opt-in representation, on while jupyter.display is
-#'   attached.
+#' * Neither set: on, or for an opt-in representation, on while
+#'   jupyter.display is attached.
 #'
 #' ```r
 #' # htmltools tags as their HTML source, but tables still on.
 #' options(jupyter.display.tags = FALSE)
+#'
+#' # Every value as print() writes it, but data frames as tables.
+#' options(jupyter.display = FALSE, jupyter.display.tables = TRUE)
 #' ```
+#'
+#' The kernel shows a value richly only through `mime_bundle()` methods:
+#' packages that give classes their own, such as jupyter.htmlwidgets, have
+#' their own ways to turn them off.
 #'
 #' @section Adding a representation:
 #' A class joins jupyter.display with:
@@ -30,8 +39,9 @@
 #'   the kernel's text, or what `print()` writes;
 #' * only the MIME types asked for in `mimetypes` computed;
 #' * text from the value escaped before it goes into HTML;
-#' * an option: the methods ask `display_enabled(<name>)`, and leave
-#'   everything to `NextMethod()` when it is off;
+#' * an option: the methods ask `display_enabled(<name>)`, which reads it and
+#'   `jupyter.display`, and leave everything to `NextMethod()` when it is
+#'   off;
 #' * an opt-in when the class is one of R's own, such as data frames: on
 #'   while jupyter.display is attached, never because another package
 #'   loaded it;
@@ -94,10 +104,14 @@ representations <- list(
   )
 )
 
-# Whether the representation `name` is on: as its option says, or else
-# always, or while jupyter.display is attached for an opt-in one.
+# Whether the representation `name` is on: as its option says, or else the
+# jupyter.display option, or else always, or while jupyter.display is
+# attached for an opt-in one.
 display_enabled <- function(name) {
   option <- getOption(paste0("jupyter.display.", name))
+  if (is.null(option)) {
+    option <- getOption("jupyter.display")
+  }
   if (!is.null(option)) {
     return(isTRUE(option))
   }
