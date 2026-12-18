@@ -49,8 +49,10 @@ A class joins jupyter.display with:
 the kernel's text, or what \code{print()} writes;
 \item only the MIME types asked for in \code{mimetypes} computed;
 \item text from the value escaped before it goes into HTML;
-\item a switch: the methods ask \verb{display_enabled(<class>)}, and leave
-everything to \code{NextMethod()} when it is off;
+\item a switch: the methods ask \verb{display_enabled(<class>, x)}, which follows
+the settings of \code{x}'s subclasses too, and leave everything to
+\code{NextMethod()} when it is off; options, likewise, with
+\verb{display_option(<class>, <name>, x)};
 \item an opt-in when the class is one of R's own, such as data frames: on
 while jupyter.display is attached, never because another package
 loaded it;

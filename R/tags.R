@@ -36,7 +36,7 @@ NULL
 #' @rdname tags
 #' @exportS3Method hera::mime_types
 mime_types.shiny.tag <- function(x) {
-  if (display_enabled("shiny.tag")) {
+  if (display_enabled("shiny.tag", x)) {
     c("text/plain", "text/html")
   } else {
     NextMethod()
@@ -46,7 +46,7 @@ mime_types.shiny.tag <- function(x) {
 #' @rdname tags
 #' @exportS3Method hera::mime_types
 mime_types.shiny.tag.list <- function(x) {
-  if (display_enabled("shiny.tag.list")) {
+  if (display_enabled("shiny.tag.list", x)) {
     c("text/plain", "text/html")
   } else {
     NextMethod()
@@ -68,7 +68,7 @@ mime_bundle.shiny.tag.list <- function(x, mimetypes = mime_types(x), ...) {
 # `bundle` is hera's, with text/plain: the kernel's text for the tags, their
 # HTML source. `class` is the one whose method this is.
 mime_bundle_html_tags <- function(x, mimetypes, bundle, class) {
-  if (display_enabled(class) && "text/html" %in% mimetypes) {
+  if (display_enabled(class, x) && "text/html" %in% mimetypes) {
     bundle$data[["text/html"]] <- html_page(x)
     bundle$metadata[["text/html"]] <- list(isolated = TRUE)
   }

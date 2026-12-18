@@ -14,6 +14,10 @@
 * `display_options()` sets options of representations, by class or by
   group, such as `display_options(group = "tables", max_rows = 100)`.
 
+* A subclass follows the settings and options of its class, unless it has
+  its own: `display_disable("tbl_df")` shows tibbles as text, and leaves
+  other data frames tables.
+
 * Data frames, tibbles and matrices are HTML tables, with their dimensions
   and column types, and the first and last rows and columns of large ones
   (`max_rows` and `max_cols` of `display_options()`). Tables are on when

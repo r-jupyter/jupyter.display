@@ -125,8 +125,9 @@ test_that("display_group() gives the classes of a group", {
   expect_error(display_group("table"), '"tables", "tags"', fixed = TRUE)
 })
 
-test_that("only classes jupyter.display represents can be turned on or off", {
-  expect_error(display_disable("tbl_df"), "doesn't represent tbl_df")
+test_that("classes must be strings", {
+  expect_error(display_disable(1), "Classes must be strings")
+  expect_error(display_disable(NA_character_), "Classes must be strings")
   expect_error(display_restore(TRUE), "`old`", fixed = TRUE)
 })
 
@@ -168,7 +169,7 @@ test_that("display_options() sets options, and returns what they were", {
   on.exit(display_restore(old))
   expect_identical(
     old,
-    list(data.frame = list(max_rows = 60L), matrix = list(max_rows = 60L))
+    list(data.frame = list(max_rows = NULL), matrix = list(max_rows = NULL))
   )
 
   older <- display_options("matrix", max_rows = 5, max_cols = 3)
@@ -197,4 +198,51 @@ test_that("only the options of the classes can be set", {
     display_options("data.frame", rows = 10),
     "Its options: max_rows, max_cols."
   )
+})
+
+test_that("a subclass follows its class, unless turned on or off itself", {
+  skip_if_not_installed("tibble")
+  local_all(TRUE)
+  tbl <- tibble::tibble(x = 1)
+
+  expect_identical(mime_types(tbl), c("text/plain", "text/html"))
+
+  local_display(FALSE, "tbl_df")
+  expect_identical(mime_types(tbl), "text/plain")
+  expect_identical(mime_types(data.frame(x = 1)), c("text/plain", "text/html"))
+
+  # The most specific setting decides.
+  local_display(FALSE, "data.frame")
+  local_display(TRUE, "tbl_df")
+  expect_identical(mime_types(tbl), c("text/plain", "text/html"))
+  expect_identical(mime_types(data.frame(x = 1)), "text/plain")
+})
+
+test_that("a subclass has options of its own", {
+  skip_if_not_installed("tibble")
+  local_display(TRUE, group = "tables")
+  local_display_options("tbl_df", max_rows = 2)
+
+  expect_identical(
+    display_options("tbl_df"),
+    list(tbl_df = list(max_rows = 2L))
+  )
+  expect_match(
+    mime_bundle(tibble::tibble(x = 1:5))$data[["text/html"]],
+    "\u22ee",
+    fixed = TRUE
+  )
+  expect_no_match(
+    mime_bundle(data.frame(x = 1:5))$data[["text/html"]],
+    "\u22ee",
+    fixed = TRUE
+  )
+})
+
+test_that("a subclass has the options of any group", {
+  expect_error(
+    display_options("tbl_df", rows = 10),
+    "tbl_df has no option rows. Its options: max_rows, max_cols."
+  )
+  expect_length(display_options("tbl_df")$tbl_df, 0)
 })

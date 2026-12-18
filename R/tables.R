@@ -43,7 +43,7 @@ NULL
 #' @rdname tables
 #' @exportS3Method hera::mime_types
 mime_types.data.frame <- function(x) {
-  if (display_enabled("data.frame")) {
+  if (display_enabled("data.frame", x)) {
     c("text/plain", "text/html")
   } else {
     NextMethod()
@@ -53,14 +53,18 @@ mime_types.data.frame <- function(x) {
 #' @rdname tables
 #' @exportS3Method hera::mime_types
 mime_types.matrix <- function(x) {
-  if (display_enabled("matrix")) c("text/plain", "text/html") else NextMethod()
+  if (display_enabled("matrix", x)) {
+    c("text/plain", "text/html")
+  } else {
+    NextMethod()
+  }
 }
 
 #' @rdname tables
 #' @exportS3Method hera::mime_bundle
 mime_bundle.data.frame <- function(x, mimetypes = mime_types(x), ...) {
   bundle <- NextMethod()
-  if (display_enabled("data.frame") && "text/html" %in% mimetypes) {
+  if (display_enabled("data.frame", x) && "text/html" %in% mimetypes) {
     bundle$data[["text/html"]] <- data_frame_html(x)
   }
   bundle
@@ -70,15 +74,15 @@ mime_bundle.data.frame <- function(x, mimetypes = mime_types(x), ...) {
 #' @exportS3Method hera::mime_bundle
 mime_bundle.matrix <- function(x, mimetypes = mime_types(x), ...) {
   bundle <- NextMethod()
-  if (display_enabled("matrix") && "text/html" %in% mimetypes) {
+  if (display_enabled("matrix", x) && "text/html" %in% mimetypes) {
     bundle$data[["text/html"]] <- matrix_html(x)
   }
   bundle
 }
 
 data_frame_html <- function(x) {
-  rows <- truncated(nrow(x), display_option("data.frame", "max_rows"))
-  cols <- truncated(ncol(x), display_option("data.frame", "max_cols"))
+  rows <- truncated(nrow(x), display_option("data.frame", "max_rows", x))
+  cols <- truncated(ncol(x), display_option("data.frame", "max_cols", x))
 
   cells <- matrix(
     character(),
@@ -109,8 +113,8 @@ data_frame_html <- function(x) {
 }
 
 matrix_html <- function(x) {
-  rows <- truncated(nrow(x), display_option("matrix", "max_rows"))
-  cols <- truncated(ncol(x), display_option("matrix", "max_cols"))
+  rows <- truncated(nrow(x), display_option("matrix", "max_rows", x))
+  cols <- truncated(ncol(x), display_option("matrix", "max_cols", x))
 
   values <- x[rows$index, cols$index, drop = FALSE]
   cells <- matrix(character(), nrow = nrow(values), ncol = ncol(values))

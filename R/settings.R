@@ -8,13 +8,16 @@
 #' * `display_group()` gives the classes of a group of representations, such
 #'   as `"tables"`, which the `group` argument turns on or off together.
 #'
-#' Classes are those of `display_methods()$class`, such as `"data.frame"`.
-#' A subclass follows its class: tibbles are data frames. Off, values of a
-#' class show as `print()` writes them, as without jupyter.display.
+#' Classes are those of `display_methods()$class`, such as `"data.frame"`,
+#' or their subclasses. A subclass follows its class, unless it has a setting
+#' of its own: `display_disable("tbl_df")` shows tibbles as text, and leaves
+#' other data frames tables. Off, values of a class show as `print()` writes
+#' them, as without jupyter.display.
 #'
 #' Whether a representation is on is, in order:
 #'
-#' 1. as `display_enable()` or `display_disable()` set it for its class;
+#' 1. as `display_enable()` or `display_disable()` set it for the first of
+#'    its classes that has a setting, in the order of `class(x)`;
 #' 2. as the `jupyter.display` option says, `TRUE` or `FALSE`, for all
 #'    classes;
 #' 3. on, or for an opt-in representation (`display_methods()$opt_in`), on
@@ -123,7 +126,10 @@ display_group <- function(group) {
 #'   the most columns, 20. Larger tables show their first and last ones.
 #' * `"tags"`: none.
 #'
-#' `display_methods()$options` lists them.
+#' `display_methods()$options` lists them. A subclass follows the options of
+#' its class, unless it has its own: `display_options("tbl_df", max_rows =
+#' 10)` sets them for tibbles only. Without options, it gives those set for
+#' a subclass.
 #'
 #' @inheritParams display_enable
 #' @param ... Classes, as character vectors, unnamed, and options, named.
@@ -151,9 +157,14 @@ display_options <- function(..., group = NULL) {
   classes <- display_classes(unlist(args[!named]), group = group)
   values <- args[named]
 
+  # The options of a class jupyter.display represents, with their defaults;
+  # those set, for a subclass.
   current <- lapply(
     stats::setNames(classes, classes),
     function(class) {
+      if (!class %in% represented_classes()) {
+        return(Filter(Negate(is.null), the$options[[class]] %||% list()))
+      }
       known <- class_options(class)
       lapply(stats::setNames(names(known), names(known)), function(name) {
         display_option(class, name)
@@ -185,7 +196,12 @@ display_options <- function(..., group = NULL) {
     }
   }
 
-  old <- lapply(current, function(options) options[names(values)])
+  old <- lapply(classes, function(class) {
+    lapply(stats::setNames(names(values), names(values)), function(name) {
+      the$options[[class]][[name]]
+    })
+  })
+  names(old) <- classes
   for (class in classes) {
     for (name in names(values)) {
       the$options[[class]][name] <- list(values[[name]])
@@ -200,14 +216,30 @@ the <- new.env(parent = emptyenv())
 the$enabled <- list()
 the$options <- list()
 
-# The options of the representation of `class`: their defaults and checks.
+# The options of the representation of `class`, with their defaults and
+# checks. A subclass may have those of any group: which one represents it
+# depends on its parents.
 class_options <- function(class) {
-  representations[[class_group(class)]]$options %||% list()
+  if (class %in% represented_classes()) {
+    return(representations[[class_group(class)]]$options %||% list())
+  }
+  options <- list()
+  for (representation in representations) {
+    options[names(representation$options)] <- representation$options
+  }
+  options
 }
 
-# The value of an option of the representation of `class`.
-display_option <- function(class, name) {
-  the$options[[class]][[name]] %||% class_options(class)[[name]]$default
+# The value of an option for `x`, which the method for `class` represents:
+# set for the first of its classes that has it, or else the default.
+display_option <- function(class, name, x = NULL) {
+  for (cls in lineage(class, x)) {
+    value <- the$options[[cls]][[name]]
+    if (!is.null(value)) {
+      return(value)
+    }
+  }
+  class_options(class)[[name]]$default
 }
 
 `%|%` <- function(x, y) if (identical(x, "")) y else x
@@ -224,24 +256,16 @@ display_set <- function(classes, value) {
   invisible(old)
 }
 
-# The classes represented, those of the groups too, all of them when none
-# is given.
+# The classes given, and those of the groups, or all the classes
+# represented when none is. Any class can be given: a subclass of a class
+# represented, such as "tbl_df", follows its settings unless it has its own.
 display_classes <- function(..., group = NULL) {
   classes <- c(..., unlist(lapply(group, display_group)))
-  known <- represented_classes()
   if (is.null(classes)) {
-    return(known)
+    return(represented_classes())
   }
-  unknown <- setdiff(classes, known)
-  if (!is.character(classes) || length(unknown)) {
-    stop(
-      sprintf(
-        "jupyter.display doesn't represent %s. It represents %s.",
-        paste(unknown, collapse = ", "),
-        paste(known, collapse = ", ")
-      ),
-      call. = FALSE
-    )
+  if (!is.character(classes) || anyNA(classes) || any(classes == "")) {
+    stop("Classes must be strings, such as \"data.frame\".", call. = FALSE)
   }
   unique(classes)
 }
@@ -261,11 +285,18 @@ class_group <- function(class) {
 }
 
 
-# Whether the representation of `class` is on: as set by display_enable()
-# or display_disable(), or else the jupyter.display option, or else always,
-# or while jupyter.display is attached for an opt-in one.
-display_enabled <- function(class) {
-  setting <- the$enabled[[class]] %||% NA
+# Whether the representation of `x` by the method for `class` is on: as
+# display_enable() or display_disable() set it for the first of its classes
+# that has a setting, or else the jupyter.display option, or else always, or
+# while jupyter.display is attached for an opt-in one.
+display_enabled <- function(class, x = NULL) {
+  setting <- NA
+  for (cls in lineage(class, x)) {
+    setting <- the$enabled[[cls]] %||% NA
+    if (!is.na(setting)) {
+      break
+    }
+  }
   if (is.na(setting)) {
     setting <- getOption("jupyter.display", NA)
   }
@@ -273,6 +304,12 @@ display_enabled <- function(class) {
     return(setting)
   }
   !representations[[class_group(class)]]$opt_in || is_attached()
+}
+
+# The classes whose settings apply to `x`, represented by the method for
+# `class`: its own, most specific first, then `class`.
+lineage <- function(class, x = NULL) {
+  unique(c(if (!is.null(x)) class(x), class))
 }
 
 is_attached <- function() {

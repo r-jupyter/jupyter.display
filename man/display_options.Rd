@@ -35,7 +35,9 @@ the most columns, 20. Larger tables show their first and last ones.
 \item \code{"tags"}: none.
 }
 
-\code{display_methods()$options} lists them.
+\code{display_methods()$options} lists them. A subclass follows the options of
+its class, unless it has its own: \code{display_options("tbl_df", max_rows = 10)} sets them for tibbles only. Without options, it gives those set for
+a subclass.
 }
 \examples{
 display_options(group = "tables")

@@ -23,8 +23,10 @@
 #'   the kernel's text, or what `print()` writes;
 #' * only the MIME types asked for in `mimetypes` computed;
 #' * text from the value escaped before it goes into HTML;
-#' * a switch: the methods ask `display_enabled(<class>)`, and leave
-#'   everything to `NextMethod()` when it is off;
+#' * a switch: the methods ask `display_enabled(<class>, x)`, which follows
+#'   the settings of `x`'s subclasses too, and leave everything to
+#'   `NextMethod()` when it is off; options, likewise, with
+#'   `display_option(<class>, <name>, x)`;
 #' * an opt-in when the class is one of R's own, such as data frames: on
 #'   while jupyter.display is attached, never because another package
 #'   loaded it;

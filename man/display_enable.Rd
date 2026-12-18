@@ -46,13 +46,16 @@ them back.
 as \code{"tables"}, which the \code{group} argument turns on or off together.
 }
 
-Classes are those of \code{display_methods()$class}, such as \code{"data.frame"}.
-A subclass follows its class: tibbles are data frames. Off, values of a
-class show as \code{print()} writes them, as without jupyter.display.
+Classes are those of \code{display_methods()$class}, such as \code{"data.frame"},
+or their subclasses. A subclass follows its class, unless it has a setting
+of its own: \code{display_disable("tbl_df")} shows tibbles as text, and leaves
+other data frames tables. Off, values of a class show as \code{print()} writes
+them, as without jupyter.display.
 
 Whether a representation is on is, in order:
 \enumerate{
-\item as \code{display_enable()} or \code{display_disable()} set it for its class;
+\item as \code{display_enable()} or \code{display_disable()} set it for the first of
+its classes that has a setting, in the order of \code{class(x)};
 \item as the \code{jupyter.display} option says, \code{TRUE} or \code{FALSE}, for all
 classes;
 \item on, or for an opt-in representation (\code{display_methods()$opt_in}), on
