@@ -32,5 +32,9 @@ Remotes:
 Config/Needs/website: r-jupyter/jupyter.pkgdown
 Config/testthat/edition: 3
 Config/jupyter/feature: Rich display
+Config/jupyter/capability: r-jupyter.display
+Config/jupyter/protocols: 1
+Config/jupyter/extension: jupyterlab-r-display
+Config/jupyter/extension-required: false
 Roxygen: list(markdown = TRUE)
 Config/roxygen2/version: 8.1.2
