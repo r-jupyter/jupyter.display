@@ -9,6 +9,14 @@
 #'   each column of a data frame under its name. Large tables show their
 #'   first and last rows and columns.
 #'
+#' The table follows what `print()` writes. Data frames and matrices are
+#' formatted with base R's `format()`. Tibbles, and other classes built on
+#' them, are formatted with [pillar](https://pillar.r-lib.org), as they print:
+#' their caption is [pillar::tbl_sum()], with the groups of grouped data for
+#' example, the types of their columns [pillar::type_sum()], and their cells
+#' [pillar::pillar_shaft()], with as many significant digits as
+#' `pillar.sigfig` says.
+#'
 #' These are methods of [hera::mime_bundle()] and [hera::mime_types()],
 #' registered when jupyter.display is loaded.
 #'
@@ -89,27 +97,59 @@ data_frame_html <- function(x) {
     nrow = length(rows$index),
     ncol = length(cols$index)
   )
+  # Tibbles print with pillar, data frames with format(): their tables too.
+  pillar <- inherits(x, "tbl") && requireNamespace("pillar", quietly = TRUE)
+  format_cells <- if (pillar) format_pillar else format_column
+  type <- if (pillar) pillar::type_sum else type_abbr
+
   for (j in seq_along(cols$index)) {
-    cells[, j] <- format_column(slice_rows(x[[cols$index[j]]], rows$index))
+    cells[, j] <- format_cells(slice_rows(x[[cols$index[j]]], rows$index))
   }
 
   # tibbles have no row names, and print() of a data frame shows them.
   row_names <- if (!inherits(x, "tbl")) {
     with_gap(rownames(x)[rows$index], rows$gap, vertical_ellipsis)
   }
-  kind <- if (inherits(x, "tbl_df")) "A tibble" else "A data frame"
 
   html_table(
     cells = with_gaps(cells, rows$gap, cols$gap),
-    caption = paste0(kind, ": ", dimensions(x)),
+    caption = if (pillar) {
+      pillar_caption(x)
+    } else {
+      paste0("A data frame: ", dimensions(x))
+    },
     header = with_gap(names(x)[cols$index], cols$gap, horizontal_ellipsis),
     types = with_gap(
-      sprintf("<%s>", vapply(unclass(x)[cols$index], type_abbr, "")),
+      sprintf("<%s>", vapply(unclass(x)[cols$index], type, "")),
       cols$gap,
       ""
     ),
     row_names = row_names
   )
+}
+
+# The caption of a tibble, as its header in print(): "A tibble: 3 x 4", and
+# for grouped data "Groups: g [2]", one line each.
+pillar_caption <- function(x) {
+  local_pillar_html()
+  summary <- pillar::tbl_sum(x)
+  paste0(names(summary), ": ", summary)
+}
+
+# The text of each element of a column, as pillar formats it when a tibble
+# prints, without its terminal styles and the spaces that align it.
+format_pillar <- function(x) {
+  local_pillar_html()
+  shaft <- pillar::pillar_shaft(x)
+  text <- as.character(format(shaft, width = pillar::get_max_extent(shaft)))
+  trimws(gsub("\033\\[[0-9;]*m", "", text))
+}
+
+# pillar's output for HTML, whatever the console: no colours, and Unicode
+# symbols, such as the times of dimensions, since HTML is UTF-8.
+local_pillar_html <- function(envir = parent.frame()) {
+  old <- options(cli.num_colors = 1L, cli.unicode = TRUE)
+  do.call(on.exit, list(substitute(options(old)), add = TRUE), envir = envir)
 }
 
 matrix_html <- function(x) {
@@ -141,7 +181,8 @@ matrix_html <- function(x) {
   )
 }
 
-# An HTML table of `cells`, a character matrix of text, escaped here.
+# An HTML table of `cells`, a character matrix of text, escaped here. The
+# caption may have several lines.
 # `header` and `types` have an element for each column, `row_names` for each
 # row; NULL leaves them out.
 html_table <- function(
@@ -190,7 +231,7 @@ html_table <- function(
   paste0(
     '<table class="dataframe">\n',
     "<caption>",
-    escape(caption),
+    paste(escape(caption), collapse = "<br>"),
     "</caption>\n",
     thead,
     "<tbody>\n",

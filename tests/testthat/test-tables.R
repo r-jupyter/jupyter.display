@@ -167,3 +167,66 @@ test_that("matrices stay text unless tables are on", {
 
   expect_identical(mime_types(diag(2)), "text/plain")
 })
+
+test_that("tibbles are formatted with pillar, as they print", {
+  skip_if_not_installed("tibble")
+  local_tables()
+  x <- tibble::tibble(
+    a = c(1.23456, -22.5, NA),
+    b = c("x", NA, "zz"),
+    l = list(1:3, "a", NULL)
+  )
+
+  html <- mime_bundle(x)$data[["text/html"]]
+  expect_snapshot(cat(html))
+  expect_match(html, "<td>1.23</td>", fixed = TRUE)
+  expect_match(html, "<td>&lt;NA&gt;</td>", fixed = TRUE)
+  expect_no_match(html, "\033", fixed = TRUE)
+})
+
+test_that("tibbles have as many significant digits as pillar.sigfig says", {
+  skip_if_not_installed("tibble")
+  local_tables()
+  withr::local_options(pillar.sigfig = 5)
+
+  html <- mime_bundle(tibble::tibble(a = 1.23456789))$data[["text/html"]]
+  expect_match(html, "<td>1.2346</td>", fixed = TRUE)
+})
+
+test_that("the caption of a tibble is its header, one line each", {
+  skip_if_not_installed("tibble")
+  local_tables()
+  # A class with a header of its own, as grouped data has.
+  registerS3method(
+    "tbl_sum",
+    "my_tbl",
+    function(x) c("A tibble" = "1 \u00d7 1", "Groups" = "g [1]"),
+    envir = asNamespace("pillar")
+  )
+  withr::defer(rm(
+    list = "tbl_sum.my_tbl",
+    envir = asNamespace("pillar")[[".__S3MethodsTable__."]]
+  ))
+  x <- structure(
+    tibble::tibble(a = 1),
+    class = c("my_tbl", "tbl_df", "tbl", "data.frame")
+  )
+
+  expect_match(
+    mime_bundle(x)$data[["text/html"]],
+    "<caption>A tibble: 1 \u00d7 1<br>Groups: g [1]</caption>",
+    fixed = TRUE
+  )
+})
+
+test_that("data frames are still formatted with format()", {
+  local_tables()
+
+  html <- mime_bundle(data.frame(a = 1.23456))$data[["text/html"]]
+  expect_match(html, "<td>1.23456</td>", fixed = TRUE)
+  expect_match(
+    html,
+    "<caption>A data frame: 1 \u00d7 1</caption>",
+    fixed = TRUE
+  )
+})

@@ -29,6 +29,10 @@
   (`max_rows` and `max_cols` of `display_options()`). Tables are on when
   jupyter.display is attached (r-jupyter/hera#20).
 
+* Tables of tibbles follow their `print()`: pillar formats their caption,
+  with the groups of grouped data, the types of their columns and their
+  cells, with as many significant digits as `pillar.sigfig` says.
+
 * htmltools tags are standalone HTML pages, with their HTML dependencies
   inlined, shown isolated in the notebook. These methods move from hera
   (r-jupyter/hera#37).

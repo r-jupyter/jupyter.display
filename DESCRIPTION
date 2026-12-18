@@ -24,6 +24,7 @@ Imports:
     htmltools
 Suggests:
     jsonlite,
+    pillar,
     testthat (>= 3.0.0),
     tibble,
     withr
