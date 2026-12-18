@@ -61,18 +61,26 @@ display_reset <- function(..., group = NULL) {
 }
 
 #' @rdname display_enable
-#' @param old Settings returned by `display_enable()`, `display_disable()`
-#'   or `display_reset()`.
+#' @param old What `display_enable()`, `display_disable()`, `display_reset()`
+#'   or [display_options()] returned.
 #' @export
 display_restore <- function(old) {
-  if (!is.logical(old) || is.null(names(old))) {
+  if (is.logical(old) && !is.null(names(old))) {
+    for (class in display_classes(names(old))) {
+      the$enabled[[class]] <- old[[class]]
+    }
+  } else if (is.list(old) && !is.null(names(old))) {
+    for (class in display_classes(names(old))) {
+      the$options[[class]] <- utils::modifyList(
+        the$options[[class]] %||% list(),
+        old[[class]]
+      )
+    }
+  } else {
     stop(
-      "`old` must be what `display_enable()` or `display_disable()` returned.",
+      "`old` must be what a function of jupyter.display returned.",
       call. = FALSE
     )
-  }
-  for (class in display_classes(names(old))) {
-    the$enabled[[class]] <- old[[class]]
   }
   invisible(old)
 }
@@ -96,42 +104,113 @@ display_group <- function(group) {
   representations[[group]]$classes
 }
 
-#' The size of tables
+#' Options of representations
 #'
-#' `display_table_limits()` sets the most rows and columns a table shows,
-#' for the rest of the session. Larger tables show their first and last
-#' ones.
+#' @description
+#' `display_options()` sets options of the representations of classes, for
+#' the rest of the session, such as the most rows of a table:
 #'
-#' @param rows,cols The most rows and columns, at least 1. `NULL` keeps the
-#'   current limit.
+#' ```r
+#' display_options(group = "tables", max_rows = 100)
+#' ```
 #'
-#' @returns The previous limits, invisibly, as a list with `rows` and
-#'   `cols`; visibly when called without arguments.
+#' Without options, it gives the current ones.
+#'
+#' Each group of representations has its own options, which apply to each of
+#' its classes, with their defaults:
+#'
+#' * `"tables"`: `max_rows`, the most rows a table shows, 60, and `max_cols`,
+#'   the most columns, 20. Larger tables show their first and last ones.
+#' * `"tags"`: none.
+#'
+#' `display_methods()$options` lists them.
+#'
+#' @inheritParams display_enable
+#' @param ... Classes, as character vectors, unnamed, and options, named.
+#'   `NULL` gives an option its default again.
+#'
+#' @returns With options, their previous values, invisibly, as a list by
+#'   class: pass it to [display_restore()] to set them back. Without, the
+#'   current values, as a list by class.
 #'
 #' @examples
-#' display_table_limits()
-#' old <- display_table_limits(rows = 10)
-#' display_table_limits(old$rows, old$cols)
+#' display_options(group = "tables")
+#'
+#' old <- display_options(group = "tables", max_rows = 10)
+#' display_options("matrix", max_cols = 5)
+#' display_options(group = "tables")
+#' display_restore(old)
 #' @export
-display_table_limits <- function(rows = NULL, cols = NULL) {
-  old <- the$limits
-  if (is.null(rows) && is.null(cols)) {
-    return(old)
+display_options <- function(..., group = NULL) {
+  args <- list(...)
+  named <- if (is.null(names(args))) {
+    rep(FALSE, length(args))
+  } else {
+    names(args) != ""
   }
-  if (!is.null(rows)) {
-    the$limits$rows <- check_limit(rows, "rows")
+  classes <- display_classes(unlist(args[!named]), group = group)
+  values <- args[named]
+
+  current <- lapply(
+    stats::setNames(classes, classes),
+    function(class) {
+      known <- class_options(class)
+      lapply(stats::setNames(names(known), names(known)), function(name) {
+        display_option(class, name)
+      })
+    }
+  )
+  if (!length(values)) {
+    return(current)
   }
-  if (!is.null(cols)) {
-    the$limits$cols <- check_limit(cols, "cols")
+
+  for (class in classes) {
+    unknown <- setdiff(names(values), names(class_options(class)))
+    if (length(unknown)) {
+      stop(
+        sprintf(
+          "%s has no option %s. Its options: %s.",
+          class,
+          paste(unknown, collapse = ", "),
+          paste(names(class_options(class)), collapse = ", ") %|% "none"
+        ),
+        call. = FALSE
+      )
+    }
+  }
+  for (name in names(values)) {
+    if (!is.null(values[[name]])) {
+      check <- class_options(classes[[1]])[[name]]$check
+      values[[name]] <- check(values[[name]], name)
+    }
+  }
+
+  old <- lapply(current, function(options) options[names(values)])
+  for (class in classes) {
+    for (name in names(values)) {
+      the$options[[class]][name] <- list(values[[name]])
+    }
   }
   invisible(old)
 }
 
-# State of the session: the settings of representations, by class, and the
-# limits of tables.
+# State of the session, by class: whether representations are on, and their
+# options.
 the <- new.env(parent = emptyenv())
 the$enabled <- list()
-the$limits <- list(rows = 60L, cols = 20L)
+the$options <- list()
+
+# The options of the representation of `class`: their defaults and checks.
+class_options <- function(class) {
+  representations[[class_group(class)]]$options %||% list()
+}
+
+# The value of an option of the representation of `class`.
+display_option <- function(class, name) {
+  the$options[[class]][[name]] %||% class_options(class)[[name]]$default
+}
+
+`%|%` <- function(x, y) if (identical(x, "")) y else x
 
 display_set <- function(classes, value) {
   old <- vapply(
@@ -181,17 +260,6 @@ class_group <- function(class) {
   stop(sprintf("Unknown class: %s.", class), call. = FALSE)
 }
 
-check_limit <- function(value, arg) {
-  if (
-    !is.numeric(value) ||
-      length(value) != 1L ||
-      is.na(value) ||
-      value < 1
-  ) {
-    stop(sprintf("`%s` must be a number, at least 1.", arg), call. = FALSE)
-  }
-  as.integer(value)
-}
 
 # Whether the representation of `class` is on: as set by display_enable()
 # or display_disable(), or else the jupyter.display option, or else always,

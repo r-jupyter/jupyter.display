@@ -41,7 +41,12 @@ display_disable(group = "tags")
 display_enable(group = "tables")
 ```
 
-`options(jupyter.display = FALSE)` turns them all off.
+`options(jupyter.display = FALSE)` turns them all off. `display_options()`
+sets their options, such as the size of tables:
+
+```r
+display_options(group = "tables", max_rows = 100)
+```
 
 ## Installation
 

@@ -41,6 +41,8 @@
 #'   * `approach`: how.
 #'   * `group`: the group of representations it is in, to turn them on or
 #'     off together, as in `display_disable(group = "tables")`.
+#'   * `options`: the names of its options, comma separated, which
+#'     [display_options()] sets.
 #'   * `opt_in`: `TRUE` when, without the option, it is on only while
 #'     jupyter.display is attached.
 #'   * `enabled`: whether it is on now.
@@ -58,11 +60,31 @@ display_methods <- function() {
       approach = representation$approach,
       group = name,
       opt_in = representation$opt_in,
+      options = paste(names(representation$options), collapse = ", "),
       enabled = vapply(representation$classes, display_enabled, logical(1)),
       topic = name
     )
   })
   do.call(rbind, rows)
+}
+
+# An option of representations that is a number, at least 1. Defined before
+# `representations`, which uses it when the package is built.
+count_option <- function(default) {
+  list(
+    default = default,
+    check = function(value, name) {
+      if (
+        !is.numeric(value) ||
+          length(value) != 1L ||
+          is.na(value) ||
+          value < 1
+      ) {
+        stop(sprintf("`%s` must be a number, at least 1.", name), call. = FALSE)
+      }
+      as.integer(value)
+    }
+  )
 }
 
 # The groups of representations, by name: the name is their help topic.
@@ -74,7 +96,11 @@ representations <- list(
       "HTML table, with the dimensions and column types;",
       "the first and last rows and columns of large ones"
     ),
-    opt_in = TRUE
+    opt_in = TRUE,
+    options = list(
+      max_rows = count_option(60L),
+      max_cols = count_option(20L)
+    )
   ),
   tags = list(
     classes = c("shiny.tag", "shiny.tag.list"),

@@ -95,7 +95,7 @@ test_that("tibbles are tables without row names", {
 
 test_that("large data frames show their first and last rows and columns", {
   local_tables()
-  local_limits(rows = 4, cols = 3)
+  local_display_options(group = "tables", max_rows = 4, max_cols = 3)
   x <- as.data.frame(matrix(seq_len(100), nrow = 10))
 
   html <- mime_bundle(x)$data[["text/html"]]
@@ -119,18 +119,23 @@ test_that("empty data frames are tables", {
 })
 
 test_that("limits must be numbers, at least 1", {
-  expect_error(display_table_limits(rows = 0), "`rows`", fixed = TRUE)
-  expect_error(display_table_limits(cols = "a"), "`cols`", fixed = TRUE)
-  expect_error(display_table_limits(rows = c(1, 2)), "`rows`", fixed = TRUE)
+  expect_error(
+    display_options(group = "tables", max_rows = 0),
+    "`max_rows`",
+    fixed = TRUE
+  )
+  expect_error(display_options("matrix", max_cols = "a"), "`max_cols`")
+  expect_error(display_options("matrix", max_rows = c(1, 2)), "`max_rows`")
 })
 
-test_that("display_table_limits() returns the limits, and changes them", {
-  local_limits(rows = 10, cols = 5)
+test_that("a matrix has limits of its own", {
+  local_tables()
+  local_display_options("matrix", max_rows = 2)
 
-  expect_identical(display_table_limits(), list(rows = 10L, cols = 5L))
-  old <- display_table_limits(cols = 7)
-  expect_identical(old, list(rows = 10L, cols = 5L))
-  expect_identical(display_table_limits(), list(rows = 10L, cols = 7L))
+  html <- mime_bundle(matrix(1:10, 5))$data[["text/html"]]
+  expect_match(html, "\u22ee", fixed = TRUE)
+  html <- mime_bundle(data.frame(x = 1:5))$data[["text/html"]]
+  expect_no_match(html, "\u22ee", fixed = TRUE)
 })
 
 test_that("a matrix is a table, with its type in the caption", {

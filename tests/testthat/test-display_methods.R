@@ -147,3 +147,54 @@ test_that("groups are turned on or off together, with classes", {
 
   expect_error(display_disable(group = "table"), "`group`", fixed = TRUE)
 })
+
+test_that("display_options() gives the options, by class", {
+  expect_identical(
+    display_options(group = "tables"),
+    list(
+      data.frame = list(max_rows = 60L, max_cols = 20L),
+      matrix = list(max_rows = 60L, max_cols = 20L)
+    )
+  )
+  expect_identical(display_options("shiny.tag"), list(shiny.tag = list()))
+  expect_identical(
+    display_methods()$options,
+    c("max_rows, max_cols", "max_rows, max_cols", "", "")
+  )
+})
+
+test_that("display_options() sets options, and returns what they were", {
+  old <- display_options(group = "tables", max_rows = 10)
+  on.exit(display_restore(old))
+  expect_identical(
+    old,
+    list(data.frame = list(max_rows = 60L), matrix = list(max_rows = 60L))
+  )
+
+  older <- display_options("matrix", max_rows = 5, max_cols = 3)
+  expect_identical(display_options("data.frame")$data.frame$max_rows, 10L)
+  expect_identical(
+    display_options("matrix")$matrix,
+    list(max_rows = 5L, max_cols = 3L)
+  )
+
+  display_restore(older)
+  expect_identical(
+    display_options("matrix")$matrix,
+    list(max_rows = 10L, max_cols = 20L)
+  )
+
+  display_options("matrix", max_rows = NULL)
+  expect_identical(display_options("matrix")$matrix$max_rows, 60L)
+})
+
+test_that("only the options of the classes can be set", {
+  expect_error(
+    display_options(group = "tags", max_rows = 10),
+    "shiny.tag has no option max_rows. Its options: none."
+  )
+  expect_error(
+    display_options("data.frame", rows = 10),
+    "Its options: max_rows, max_cols."
+  )
+})

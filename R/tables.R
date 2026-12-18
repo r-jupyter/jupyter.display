@@ -19,8 +19,9 @@
 #' [display_disable()] decide instead, for data frames or matrices, or both
 #' with `group = "tables"`.
 #'
-#' [display_table_limits()] sets the most rows and columns a table shows,
-#' 60 and 20 by default.
+#' `display_options(group = "tables", max_rows = , max_cols = )` sets the
+#' most rows and columns a table shows, 60 and 20 by default: see
+#' [display_options()].
 #'
 #' @inheritParams hera::mime_bundle
 #'
@@ -76,8 +77,8 @@ mime_bundle.matrix <- function(x, mimetypes = mime_types(x), ...) {
 }
 
 data_frame_html <- function(x) {
-  rows <- truncated(nrow(x), the$limits$rows)
-  cols <- truncated(ncol(x), the$limits$cols)
+  rows <- truncated(nrow(x), display_option("data.frame", "max_rows"))
+  cols <- truncated(ncol(x), display_option("data.frame", "max_cols"))
 
   cells <- matrix(
     character(),
@@ -108,8 +109,8 @@ data_frame_html <- function(x) {
 }
 
 matrix_html <- function(x) {
-  rows <- truncated(nrow(x), the$limits$rows)
-  cols <- truncated(ncol(x), the$limits$cols)
+  rows <- truncated(nrow(x), display_option("matrix", "max_rows"))
+  cols <- truncated(ncol(x), display_option("matrix", "max_cols"))
 
   values <- x[rows$index, cols$index, drop = FALSE]
   cells <- matrix(character(), nrow = nrow(values), ncol = ncol(values))

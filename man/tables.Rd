@@ -52,8 +52,9 @@ without attaching it doesn't change them. \code{\link[=display_enable]{display_e
 \code{\link[=display_disable]{display_disable()}} decide instead, for data frames or matrices, or both
 with \code{group = "tables"}.
 
-\code{\link[=display_table_limits]{display_table_limits()}} sets the most rows and columns a table shows,
-60 and 20 by default.
+\code{display_options(group = "tables", max_rows = , max_cols = )} sets the
+most rows and columns a table shows, 60 and 20 by default: see
+\code{\link[=display_options]{display_options()}}.
 }
 
 \examples{

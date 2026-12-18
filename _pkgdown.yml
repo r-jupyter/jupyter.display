@@ -14,4 +14,4 @@ reference:
       - tags
       - display_methods
       - display_enable
-      - display_table_limits
+      - display_options

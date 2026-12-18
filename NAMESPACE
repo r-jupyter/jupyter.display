@@ -12,9 +12,9 @@ export(display_disable)
 export(display_enable)
 export(display_group)
 export(display_methods)
+export(display_options)
 export(display_reset)
 export(display_restore)
-export(display_table_limits)
 importFrom(hera,
   mime_bundle,
   mime_types

@@ -17,7 +17,8 @@ extension.
   the contract for adding one (in its documentation). A test checks it
   against the methods registered.
 - `R/settings.R`: turning classes on or off, by class or group, and the
-  limits of tables.
+  options of representations (`display_options()`), which each group declares
+  in `representations`, with their defaults and checks.
 - `R/tables.R`: data frames, tibbles and matrices as HTML tables, opt-in.
 
 ## Build and check

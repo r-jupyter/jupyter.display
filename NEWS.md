@@ -11,10 +11,13 @@
   turns them all off: the kernel no longer has its own,
   `jupyter.rich_display` (jupyter-xeus/xeus-r#370).
 
+* `display_options()` sets options of representations, by class or by
+  group, such as `display_options(group = "tables", max_rows = 100)`.
+
 * Data frames, tibbles and matrices are HTML tables, with their dimensions
   and column types, and the first and last rows and columns of large ones
-  (`display_table_limits()`). Tables are on when jupyter.display is
-  attached (r-jupyter/hera#20).
+  (`max_rows` and `max_cols` of `display_options()`). Tables are on when
+  jupyter.display is attached (r-jupyter/hera#20).
 
 * htmltools tags are standalone HTML pages, with their HTML dependencies
   inlined, shown isolated in the notebook. These methods move from hera

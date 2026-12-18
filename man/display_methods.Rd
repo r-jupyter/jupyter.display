@@ -15,6 +15,8 @@ separated.
 \item \code{approach}: how.
 \item \code{group}: the group of representations it is in, to turn them on or
 off together, as in \code{display_disable(group = "tables")}.
+\item \code{options}: the names of its options, comma separated, which
+\code{\link[=display_options]{display_options()}} sets.
 \item \code{opt_in}: \code{TRUE} when, without the option, it is on only while
 jupyter.display is attached.
 \item \code{enabled}: whether it is on now.

@@ -24,8 +24,8 @@ display_group(group)
 \item{group}{Groups of classes, as in \code{display_methods()$group}, such as
 \code{"tables"}. Without classes or groups, all classes.}
 
-\item{old}{Settings returned by \code{display_enable()}, \code{display_disable()}
-or \code{display_reset()}.}
+\item{old}{What \code{display_enable()}, \code{display_disable()}, \code{display_reset()}
+or \code{\link[=display_options]{display_options()}} returned.}
 }
 \value{
 \itemize{

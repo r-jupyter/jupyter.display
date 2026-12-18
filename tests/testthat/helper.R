@@ -17,10 +17,8 @@ local_display <- function(
   withr::defer(display_restore(old), envir = .local_envir)
 }
 
-local_limits <- function(rows, cols, .local_envir = parent.frame()) {
-  old <- display_table_limits(rows, cols)
-  withr::defer(
-    display_table_limits(old$rows, old$cols),
-    envir = .local_envir
-  )
+# Sets options of representations while the calling test runs.
+local_display_options <- function(..., .local_envir = parent.frame()) {
+  old <- display_options(...)
+  withr::defer(display_restore(old), envir = .local_envir)
 }
