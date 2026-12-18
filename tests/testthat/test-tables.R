@@ -1,5 +1,5 @@
 local_tables <- function(on = TRUE, .local_envir = parent.frame()) {
-  withr::local_options(jupyter.display.tables = on, .local_envir = .local_envir)
+  local_display(on, group = "tables", .local_envir = .local_envir)
 }
 
 test_that("data frames stay text unless tables are on", {
@@ -12,17 +12,17 @@ test_that("data frames stay text unless tables are on", {
 })
 
 test_that("tables are on when jupyter.display is attached", {
-  withr::local_options(jupyter.display.tables = NULL)
+  local_tables(NA)
   local_mocked_bindings(is_attached = function() TRUE)
 
-  expect_true(tables_enabled())
+  expect_true(display_enabled("data.frame"))
 })
 
 test_that("tables are off when jupyter.display is only loaded", {
-  withr::local_options(jupyter.display.tables = NULL)
+  local_tables(NA)
   local_mocked_bindings(is_attached = function() FALSE)
 
-  expect_false(tables_enabled())
+  expect_false(display_enabled("data.frame"))
 })
 
 test_that("a data frame is a table, and text as print() writes it", {
@@ -95,10 +95,7 @@ test_that("tibbles are tables without row names", {
 
 test_that("large data frames show their first and last rows and columns", {
   local_tables()
-  withr::local_options(
-    jupyter.display.max_rows = 4,
-    jupyter.display.max_cols = 3
-  )
+  local_display_options(group = "tables", max_rows = 4, max_cols = 3)
   x <- as.data.frame(matrix(seq_len(100), nrow = 10))
 
   html <- mime_bundle(x)$data[["text/html"]]
@@ -122,14 +119,23 @@ test_that("empty data frames are tables", {
 })
 
 test_that("limits must be numbers, at least 1", {
-  local_tables()
-  withr::local_options(jupyter.display.max_rows = 0)
-
   expect_error(
-    mime_bundle(data.frame(x = 1)),
-    "jupyter.display.max_rows",
+    display_options(group = "tables", max_rows = 0),
+    "`max_rows`",
     fixed = TRUE
   )
+  expect_error(display_options("matrix", max_cols = "a"), "`max_cols`")
+  expect_error(display_options("matrix", max_rows = c(1, 2)), "`max_rows`")
+})
+
+test_that("a matrix has limits of its own", {
+  local_tables()
+  local_display_options("matrix", max_rows = 2)
+
+  html <- mime_bundle(matrix(1:10, 5))$data[["text/html"]]
+  expect_match(html, "\u22ee", fixed = TRUE)
+  html <- mime_bundle(data.frame(x = 1:5))$data[["text/html"]]
+  expect_no_match(html, "\u22ee", fixed = TRUE)
 })
 
 test_that("a matrix is a table, with its type in the caption", {

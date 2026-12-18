@@ -30,8 +30,23 @@ which JupyterLab renders without an extension. `text/plain` stays what
 
 Tables change how every data frame shows: they are on when jupyter.display
 is attached, by `library(jupyter.display)` or `library(jupyter)`, and not
-when another package only loads it. The `jupyter.display.tables` option
-turns them on or off whatever is attached.
+when another package only loads it.
+
+`display_methods()` lists the classes it represents, and how. Turn them off
+or on by class, or by group:
+
+```r
+display_disable("matrix")
+display_disable(group = "tags")
+display_enable(group = "tables")
+```
+
+`options(jupyter.display = FALSE)` turns them all off. `display_options()`
+sets their options, such as the size of tables:
+
+```r
+display_options(group = "tables", max_rows = 100)
+```
 
 ## Installation
 

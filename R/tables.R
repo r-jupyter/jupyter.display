@@ -15,16 +15,13 @@
 #' @section Opt in:
 #' Tables change how every data frame shows, which is what attaching
 #' jupyter.display, or jupyter, is for. A package that loads jupyter.display
-#' without attaching it doesn't change them. The `jupyter.display.tables`
-#' option decides instead, when it is set:
+#' without attaching it doesn't change them. [display_enable()] and
+#' [display_disable()] decide instead, for data frames or matrices, or both
+#' with `group = "tables"`.
 #'
-#' * `TRUE`: tables, whether jupyter.display is attached or not.
-#' * `FALSE`: text only, as `print()` writes it.
-#'
-#' @section Options:
-#' * `jupyter.display.max_rows`: the most rows a table shows, 60 by default.
-#' * `jupyter.display.max_cols`: the most columns a table shows, 20 by
-#'   default.
+#' `display_options(group = "tables", max_rows = , max_cols = )` sets the
+#' most rows and columns a table shows, 60 and 20 by default: see
+#' [display_options()].
 #'
 #' @inheritParams hera::mime_bundle
 #'
@@ -35,10 +32,10 @@
 #'   type, and `metadata`.
 #'
 #' @examples
-#' withr::with_options(list(jupyter.display.tables = TRUE), {
-#'   bundle <- hera::mime_bundle(head(mtcars, 3))
-#'   cat(bundle$data[["text/html"]])
-#' })
+#' old <- display_enable("data.frame")
+#' bundle <- hera::mime_bundle(head(mtcars, 3))
+#' cat(bundle$data[["text/html"]])
+#' display_restore(old)
 #'
 #' @name tables
 NULL
@@ -46,20 +43,28 @@ NULL
 #' @rdname tables
 #' @exportS3Method hera::mime_types
 mime_types.data.frame <- function(x) {
-  if (tables_enabled()) c("text/plain", "text/html") else NextMethod()
+  if (display_enabled("data.frame", x)) {
+    c("text/plain", "text/html")
+  } else {
+    NextMethod()
+  }
 }
 
 #' @rdname tables
 #' @exportS3Method hera::mime_types
 mime_types.matrix <- function(x) {
-  if (tables_enabled()) c("text/plain", "text/html") else NextMethod()
+  if (display_enabled("matrix", x)) {
+    c("text/plain", "text/html")
+  } else {
+    NextMethod()
+  }
 }
 
 #' @rdname tables
 #' @exportS3Method hera::mime_bundle
 mime_bundle.data.frame <- function(x, mimetypes = mime_types(x), ...) {
   bundle <- NextMethod()
-  if (tables_enabled() && "text/html" %in% mimetypes) {
+  if (display_enabled("data.frame", x) && "text/html" %in% mimetypes) {
     bundle$data[["text/html"]] <- data_frame_html(x)
   }
   bundle
@@ -69,29 +74,15 @@ mime_bundle.data.frame <- function(x, mimetypes = mime_types(x), ...) {
 #' @exportS3Method hera::mime_bundle
 mime_bundle.matrix <- function(x, mimetypes = mime_types(x), ...) {
   bundle <- NextMethod()
-  if (tables_enabled() && "text/html" %in% mimetypes) {
+  if (display_enabled("matrix", x) && "text/html" %in% mimetypes) {
     bundle$data[["text/html"]] <- matrix_html(x)
   }
   bundle
 }
 
-# Tables are on when the option says so, or else when jupyter.display is
-# attached.
-tables_enabled <- function() {
-  option <- getOption("jupyter.display.tables")
-  if (!is.null(option)) {
-    return(isTRUE(option))
-  }
-  is_attached()
-}
-
-is_attached <- function() {
-  "package:jupyter.display" %in% search()
-}
-
 data_frame_html <- function(x) {
-  rows <- truncated(nrow(x), table_limit("max_rows", 60L))
-  cols <- truncated(ncol(x), table_limit("max_cols", 20L))
+  rows <- truncated(nrow(x), display_option("data.frame", "max_rows", x))
+  cols <- truncated(ncol(x), display_option("data.frame", "max_cols", x))
 
   cells <- matrix(
     character(),
@@ -122,8 +113,8 @@ data_frame_html <- function(x) {
 }
 
 matrix_html <- function(x) {
-  rows <- truncated(nrow(x), table_limit("max_rows", 60L))
-  cols <- truncated(ncol(x), table_limit("max_cols", 20L))
+  rows <- truncated(nrow(x), display_option("matrix", "max_rows", x))
+  cols <- truncated(ncol(x), display_option("matrix", "max_cols", x))
 
   values <- x[rows$index, cols$index, drop = FALSE]
   cells <- matrix(character(), nrow = nrow(values), ncol = ncol(values))
@@ -209,23 +200,6 @@ html_table <- function(
   )
 }
 
-# The limit set by the option `jupyter.display.<name>`.
-table_limit <- function(name, default) {
-  option <- paste0("jupyter.display.", name)
-  value <- getOption(option, default)
-  if (
-    !is.numeric(value) ||
-      length(value) != 1L ||
-      is.na(value) ||
-      value < 1
-  ) {
-    stop(
-      sprintf("The option `%s` must be a number, at least 1.", option),
-      call. = FALSE
-    )
-  }
-  as.integer(value)
-}
 
 # The indices of `n` elements to show, at most `max`: the first and the last
 # ones, and the position of the gap between them, or NA.

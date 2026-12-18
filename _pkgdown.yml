@@ -12,3 +12,6 @@ reference:
     contents:
       - tables
       - tags
+      - display_methods
+      - display_enable
+      - display_options

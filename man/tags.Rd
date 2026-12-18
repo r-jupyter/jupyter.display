@@ -25,7 +25,8 @@
 }
 \value{
 \itemize{
-\item \code{mime_types()}: \code{c("text/plain", "text/html")}.
+\item \code{mime_types()}: \code{c("text/plain", "text/html")}, or \code{"text/plain"} when
+turned off.
 \item \code{mime_bundle()}: a list with \code{data}, the representations named by MIME
 type, and \code{metadata}, with \code{isolated = TRUE} for \code{text/html}.
 }
@@ -44,7 +45,8 @@ stylesheets of dependencies are inlined in the page as data URIs.
 Dependencies served from a URL keep it.
 
 These are methods of \code{\link[hera:mime_bundle]{hera::mime_bundle()}} and \code{\link[hera:mime_types]{hera::mime_types()}},
-registered when jupyter.display is loaded.
+registered when jupyter.display is loaded. \code{display_disable(group = "tags")}
+turns them off: tags then show as their HTML source, as text.
 }
 \examples{
 tag <- htmltools::tags$p("Hello ", htmltools::tags$b("world"))

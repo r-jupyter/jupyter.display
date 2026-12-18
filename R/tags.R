@@ -13,12 +13,14 @@
 #' Dependencies served from a URL keep it.
 #'
 #' These are methods of [hera::mime_bundle()] and [hera::mime_types()],
-#' registered when jupyter.display is loaded.
+#' registered when jupyter.display is loaded. `display_disable(group = "tags")`
+#' turns them off: tags then show as their HTML source, as text.
 #'
 #' @inheritParams hera::mime_bundle
 #'
 #' @returns
-#' * `mime_types()`: `c("text/plain", "text/html")`.
+#' * `mime_types()`: `c("text/plain", "text/html")`, or `"text/plain"` when
+#'   turned off.
 #' * `mime_bundle()`: a list with `data`, the representations named by MIME
 #'   type, and `metadata`, with `isolated = TRUE` for `text/html`.
 #'
@@ -34,31 +36,39 @@ NULL
 #' @rdname tags
 #' @exportS3Method hera::mime_types
 mime_types.shiny.tag <- function(x) {
-  c("text/plain", "text/html")
+  if (display_enabled("shiny.tag", x)) {
+    c("text/plain", "text/html")
+  } else {
+    NextMethod()
+  }
 }
 
 #' @rdname tags
 #' @exportS3Method hera::mime_types
 mime_types.shiny.tag.list <- function(x) {
-  c("text/plain", "text/html")
+  if (display_enabled("shiny.tag.list", x)) {
+    c("text/plain", "text/html")
+  } else {
+    NextMethod()
+  }
 }
 
 #' @rdname tags
 #' @exportS3Method hera::mime_bundle
 mime_bundle.shiny.tag <- function(x, mimetypes = mime_types(x), ...) {
-  mime_bundle_html_tags(x, mimetypes, NextMethod())
+  mime_bundle_html_tags(x, mimetypes, NextMethod(), "shiny.tag")
 }
 
 #' @rdname tags
 #' @exportS3Method hera::mime_bundle
 mime_bundle.shiny.tag.list <- function(x, mimetypes = mime_types(x), ...) {
-  mime_bundle_html_tags(x, mimetypes, NextMethod())
+  mime_bundle_html_tags(x, mimetypes, NextMethod(), "shiny.tag.list")
 }
 
 # `bundle` is hera's, with text/plain: the kernel's text for the tags, their
-# HTML source.
-mime_bundle_html_tags <- function(x, mimetypes, bundle) {
-  if ("text/html" %in% mimetypes) {
+# HTML source. `class` is the one whose method this is.
+mime_bundle_html_tags <- function(x, mimetypes, bundle, class) {
+  if (display_enabled(class, x) && "text/html" %in% mimetypes) {
     bundle$data[["text/html"]] <- html_page(x)
     bundle$metadata[["text/html"]] <- list(isolated = TRUE)
   }
