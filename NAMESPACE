@@ -8,7 +8,13 @@ S3method(hera::mime_types,data.frame)
 S3method(hera::mime_types,matrix)
 S3method(hera::mime_types,shiny.tag)
 S3method(hera::mime_types,shiny.tag.list)
+export(display_disable)
+export(display_enable)
+export(display_group)
 export(display_methods)
+export(display_reset)
+export(display_restore)
+export(display_table_limits)
 importFrom(hera,
   mime_bundle,
   mime_types

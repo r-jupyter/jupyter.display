@@ -13,7 +13,8 @@ A data frame with a row for each class, and columns:
 \item \code{mime_types}: the MIME types it is represented as, when on, comma
 separated.
 \item \code{approach}: how.
-\item \code{option}: the option that turns it on or off.
+\item \code{group}: the group of representations it is in, to turn them on or
+off together, as in \code{display_disable(group = "tables")}.
 \item \code{opt_in}: \code{TRUE} when, without the option, it is on only while
 jupyter.display is attached.
 \item \code{enabled}: whether it is on now.
@@ -22,30 +23,14 @@ jupyter.display is attached.
 }
 \description{
 \code{display_methods()} lists the classes jupyter.display represents: the
-MIME types it represents them as, its approach, and the option that
-turns it on or off.
+MIME types it represents them as, its approach, and whether it is on.
 }
 \section{Turning representations on or off}{
 
-Each representation has an option, \verb{jupyter.display.<name>}, such as
-\code{jupyter.display.tables}, and the \code{jupyter.display} option is for all of
-them. A representation's own option decides when it is set, and
-\code{jupyter.display} otherwise:
-\itemize{
-\item \code{FALSE}: off. Values of its classes show as \code{print()} writes them, as
-without jupyter.display.
-\item \code{TRUE}: on, also for an opt-in representation while jupyter.display
-isn't attached.
-\item Neither set: on, or for an opt-in representation, on while
-jupyter.display is attached.
-}
-
-\if{html}{\out{<div class="sourceCode r">}}\preformatted{# htmltools tags as their HTML source, but tables still on.
-options(jupyter.display.tags = FALSE)
-
-# Every value as print() writes it, but data frames as tables.
-options(jupyter.display = FALSE, jupyter.display.tables = TRUE)
-}\if{html}{\out{</div>}}
+\code{\link[=display_disable]{display_disable()}} turns the representations of classes off, and
+\code{\link[=display_enable]{display_enable()}} on, by class or by group.
+\code{options(jupyter.display = FALSE)} turns them all off, unless turned on
+by class.
 
 The kernel shows a value richly only through \code{mime_bundle()} methods:
 packages that give classes their own, such as jupyter.htmlwidgets, have
@@ -62,9 +47,8 @@ A class joins jupyter.display with:
 the kernel's text, or what \code{print()} writes;
 \item only the MIME types asked for in \code{mimetypes} computed;
 \item text from the value escaped before it goes into HTML;
-\item an option: the methods ask \verb{display_enabled(<name>)}, which reads it and
-\code{jupyter.display}, and leave everything to \code{NextMethod()} when it is
-off;
+\item a switch: the methods ask \verb{display_enabled(<class>)}, and leave
+everything to \code{NextMethod()} when it is off;
 \item an opt-in when the class is one of R's own, such as data frames: on
 while jupyter.display is attached, never because another package
 loaded it;

@@ -45,7 +45,8 @@ stylesheets of dependencies are inlined in the page as data URIs.
 Dependencies served from a URL keep it.
 
 These are methods of \code{\link[hera:mime_bundle]{hera::mime_bundle()}} and \code{\link[hera:mime_types]{hera::mime_types()}},
-registered when jupyter.display is loaded. \code{options(jupyter.display.tags = FALSE)} turns them off: tags then show as their HTML source, as text.
+registered when jupyter.display is loaded. \code{display_disable(group = "tags")}
+turns them off: tags then show as their HTML source, as text.
 }
 \examples{
 tag <- htmltools::tags$p("Hello ", htmltools::tags$b("world"))

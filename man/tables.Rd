@@ -48,29 +48,18 @@ registered when jupyter.display is loaded.
 
 Tables change how every data frame shows, which is what attaching
 jupyter.display, or jupyter, is for. A package that loads jupyter.display
-without attaching it doesn't change them. The \code{jupyter.display.tables}
-option decides instead, when it is set:
-\itemize{
-\item \code{TRUE}: tables, whether jupyter.display is attached or not.
-\item \code{FALSE}: text only, as \code{print()} writes it.
-}
+without attaching it doesn't change them. \code{\link[=display_enable]{display_enable()}} and
+\code{\link[=display_disable]{display_disable()}} decide instead, for data frames or matrices, or both
+with \code{group = "tables"}.
 
-See \code{\link[=display_methods]{display_methods()}} for the options of every representation.
-}
-
-\section{Options}{
-
-\itemize{
-\item \code{jupyter.display.max_rows}: the most rows a table shows, 60 by default.
-\item \code{jupyter.display.max_cols}: the most columns a table shows, 20 by
-default.
-}
+\code{\link[=display_table_limits]{display_table_limits()}} sets the most rows and columns a table shows,
+60 and 20 by default.
 }
 
 \examples{
-withr::with_options(list(jupyter.display.tables = TRUE), {
-  bundle <- hera::mime_bundle(head(mtcars, 3))
-  cat(bundle$data[["text/html"]])
-})
+old <- display_enable("data.frame")
+bundle <- hera::mime_bundle(head(mtcars, 3))
+cat(bundle$data[["text/html"]])
+display_restore(old)
 
 }

@@ -9,11 +9,7 @@ examples <- function() {
 }
 
 local_all <- function(value, .local_envir = parent.frame()) {
-  options <- display_methods()$option
-  withr::local_options(
-    stats::setNames(rep(list(value), length(options)), options),
-    .local_envir = .local_envir
-  )
+  local_display(value, .local_envir = .local_envir)
 }
 
 test_that("the methods registered are those listed, for both generics", {
@@ -56,7 +52,7 @@ test_that("each class is text only when off", {
 })
 
 test_that("without options, opt-in ones are on only while attached", {
-  local_all(NULL)
+  local_all(NA)
   methods <- display_methods()
   expect_identical(methods$class[methods$opt_in], c("data.frame", "matrix"))
 
@@ -67,17 +63,87 @@ test_that("without options, opt-in ones are on only while attached", {
   expect_true(all(display_methods()$enabled))
 })
 
-test_that("the jupyter.display option is for all, unless their own is set", {
-  local_all(NULL)
+test_that("the jupyter.display option is for all, unless turned on by class", {
+  local_all(NA)
   withr::local_options(jupyter.display = FALSE)
   expect_false(any(display_methods()$enabled))
   expect_identical(mime_types(htmltools::p("a")), "text/plain")
 
-  withr::local_options(jupyter.display.tables = TRUE)
+  local_display(TRUE, "data.frame")
   methods <- display_methods()
-  expect_identical(methods$class[methods$enabled], c("data.frame", "matrix"))
+  expect_identical(methods$class[methods$enabled], "data.frame")
 
-  withr::local_options(jupyter.display = TRUE, jupyter.display.tables = NULL)
+  display_reset("data.frame")
+  withr::local_options(jupyter.display = TRUE)
   local_mocked_bindings(is_attached = function() FALSE)
   expect_true(all(display_methods()$enabled))
+})
+
+test_that("each class is turned on or off on its own", {
+  local_all(TRUE)
+  local_display(FALSE, "matrix")
+
+  expect_identical(mime_types(diag(2)), "text/plain")
+  expect_identical(mime_types(data.frame(x = 1)), c("text/plain", "text/html"))
+})
+
+test_that("subclasses follow their class", {
+  skip_if_not_installed("tibble")
+  local_all(TRUE)
+  local_display(FALSE, "data.frame")
+
+  expect_identical(mime_types(tibble::tibble(x = 1)), "text/plain")
+})
+
+test_that("display_enable() and display_disable() return what they replace", {
+  local_all(NA)
+
+  old <- display_disable("shiny.tag")
+  expect_identical(old, c(shiny.tag = NA))
+  expect_false(display_enabled("shiny.tag"))
+
+  older <- display_enable("shiny.tag", "matrix")
+  expect_identical(older, c(shiny.tag = FALSE, matrix = NA))
+
+  display_restore(older)
+  expect_false(display_enabled("shiny.tag"))
+  display_restore(old)
+  expect_identical(display_set("shiny.tag", NA), c(shiny.tag = NA))
+})
+
+test_that("display_group() gives the classes of a group", {
+  expect_identical(display_group("tables"), c("data.frame", "matrix"))
+  expect_identical(display_group("tags"), c("shiny.tag", "shiny.tag.list"))
+  expect_setequal(unique(display_methods()$group), c("tables", "tags"))
+  for (group in unique(display_methods()$group)) {
+    methods <- display_methods()
+    expect_identical(
+      display_group(group),
+      methods$class[methods$group == group]
+    )
+  }
+  expect_error(display_group("table"), '"tables", "tags"', fixed = TRUE)
+})
+
+test_that("only classes jupyter.display represents can be turned on or off", {
+  expect_error(display_disable("tbl_df"), "doesn't represent tbl_df")
+  expect_error(display_restore(TRUE), "`old`", fixed = TRUE)
+})
+
+test_that("groups are turned on or off together, with classes", {
+  local_all(TRUE)
+
+  old <- display_disable(group = "tables")
+  expect_named(old, c("data.frame", "matrix"))
+  expect_false(display_enabled("data.frame"))
+  expect_false(display_enabled("matrix"))
+  expect_true(display_enabled("shiny.tag"))
+
+  display_reset(group = "tables")
+  older <- display_disable("shiny.tag", group = c("tables", "tags"))
+  expect_named(older, c("shiny.tag", "data.frame", "matrix", "shiny.tag.list"))
+  expect_false(any(display_methods()$enabled))
+  display_restore(older)
+
+  expect_error(display_disable(group = "table"), "`group`", fixed = TRUE)
 })
