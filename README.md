@@ -48,6 +48,11 @@ sets their options, such as the size of tables:
 display_options(group = "tables", max_rows = 100)
 ```
 
+The JupyterLab extension
+[jupyterlab-r-display](https://github.com/r-jupyter/jupyterlab-r-display)
+shows these choices in a panel, and makes them with a click. It is
+optional: without it, values show the same.
+
 ## Installation
 
 ```r

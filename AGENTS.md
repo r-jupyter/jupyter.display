@@ -20,6 +20,13 @@ extension.
   options of representations (`display_options()`), which each group declares
   in `representations`, with their defaults and checks.
 - `R/tables.R`: data frames, tibbles and matrices as HTML tables, opt-in.
+- `R/frontend.R`: the session comm of the display protocol, for frontends
+  with the optional extension
+  [jupyterlab-r-display](https://github.com/r-jupyter/jupyterlab-r-display),
+  which defines it in its PROTOCOL.md: the catalogue of classes and their
+  settings, sent after each top-level expression that changed it, and the
+  settings frontends change. Opened when the package loads, only for
+  frontends that announce the protocol.
 
 ## Build and check
 
@@ -33,6 +40,13 @@ Format with [Air](https://posit-dev.github.io/air/) (`air format .`); CI
 checks it. Run R with `LANGUAGE=en`, so that messages are in English.
 
 ## Invariants
+
+- The extension is optional: outputs never depend on it, and R behaves the
+  same without it. What a frontend changes, the `display_*()` functions
+  could change too, and nothing else.
+- The kernel reads comm messages with jsonlite's simplification: arrays of
+  objects arrive as data frames, and `null` as a missing field. The
+  protocol never gives `null` a meaning.
 
 - hera has the generics and shows values (`display()`); this package only
   has methods. It never calls the kernel itself, and uses it only through
