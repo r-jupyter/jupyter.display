@@ -15,14 +15,14 @@ test_that("tables are on when jupyter.display is attached", {
   withr::local_options(jupyter.display.tables = NULL)
   local_mocked_bindings(is_attached = function() TRUE)
 
-  expect_true(tables_enabled())
+  expect_true(display_enabled("tables"))
 })
 
 test_that("tables are off when jupyter.display is only loaded", {
   withr::local_options(jupyter.display.tables = NULL)
   local_mocked_bindings(is_attached = function() FALSE)
 
-  expect_false(tables_enabled())
+  expect_false(display_enabled("tables"))
 })
 
 test_that("a data frame is a table, and text as print() writes it", {

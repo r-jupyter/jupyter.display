@@ -71,3 +71,14 @@ test_that("HTML dependencies are inlined, or linked when served", {
     fixed = TRUE
   )
 })
+
+test_that("tags are their HTML source only when turned off", {
+  withr::local_options(jupyter.display.tags = FALSE)
+  tag <- htmltools::p("a")
+
+  expect_identical(mime_types(tag), "text/plain")
+  expect_identical(mime_types(htmltools::tagList(tag)), "text/plain")
+  bundle <- mime_bundle(tag, c("text/plain", "text/html"))
+  expect_named(bundle$data, "text/plain")
+  expect_identical(bundle$data[["text/plain"]], "<p>a</p>")
+})

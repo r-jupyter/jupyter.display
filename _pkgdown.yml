@@ -12,3 +12,4 @@ reference:
     contents:
       - tables
       - tags
+      - display_methods

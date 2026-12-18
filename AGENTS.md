@@ -13,6 +13,9 @@ extension.
 
 - `R/tags.R`: htmltools tags, as a standalone page with their HTML
   dependencies inlined.
+- `R/display_methods.R`: `display_methods()`, the classes represented, and
+  the contract for adding one (in its documentation). A test checks it
+  against the methods registered.
 - `R/tables.R`: data frames, tibbles and matrices as HTML tables, opt-in.
 
 ## Build and check
@@ -38,6 +41,8 @@ checks it. Run R with `LANGUAGE=en`, so that messages are in English.
 - Methods that change how values of R's own classes show, such as data
   frames, are opt-in: on when the package is attached, or by option, never
   because another package loaded it.
+- Each representation has an option, `jupyter.display.<name>`, that turns it
+  off (`display_enabled()`), and a row in `display_methods()`.
 - Text from values is escaped before it goes into HTML.
 - It must load and work outside a kernel.
 - `R (>= 4.5.0)` in DESCRIPTION and the oldest R in

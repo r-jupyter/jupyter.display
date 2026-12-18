@@ -33,6 +33,9 @@ is attached, by `library(jupyter.display)` or `library(jupyter)`, and not
 when another package only loads it. The `jupyter.display.tables` option
 turns them on or off whatever is attached.
 
+`display_methods()` lists the classes it represents, how, and the option
+that turns each off, such as `options(jupyter.display.tags = FALSE)`.
+
 ## Installation
 
 ```r

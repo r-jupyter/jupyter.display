@@ -21,6 +21,8 @@
 #' * `TRUE`: tables, whether jupyter.display is attached or not.
 #' * `FALSE`: text only, as `print()` writes it.
 #'
+#' See [display_methods()] for the options of every representation.
+#'
 #' @section Options:
 #' * `jupyter.display.max_rows`: the most rows a table shows, 60 by default.
 #' * `jupyter.display.max_cols`: the most columns a table shows, 20 by
@@ -46,20 +48,20 @@ NULL
 #' @rdname tables
 #' @exportS3Method hera::mime_types
 mime_types.data.frame <- function(x) {
-  if (tables_enabled()) c("text/plain", "text/html") else NextMethod()
+  if (display_enabled("tables")) c("text/plain", "text/html") else NextMethod()
 }
 
 #' @rdname tables
 #' @exportS3Method hera::mime_types
 mime_types.matrix <- function(x) {
-  if (tables_enabled()) c("text/plain", "text/html") else NextMethod()
+  if (display_enabled("tables")) c("text/plain", "text/html") else NextMethod()
 }
 
 #' @rdname tables
 #' @exportS3Method hera::mime_bundle
 mime_bundle.data.frame <- function(x, mimetypes = mime_types(x), ...) {
   bundle <- NextMethod()
-  if (tables_enabled() && "text/html" %in% mimetypes) {
+  if (display_enabled("tables") && "text/html" %in% mimetypes) {
     bundle$data[["text/html"]] <- data_frame_html(x)
   }
   bundle
@@ -69,24 +71,10 @@ mime_bundle.data.frame <- function(x, mimetypes = mime_types(x), ...) {
 #' @exportS3Method hera::mime_bundle
 mime_bundle.matrix <- function(x, mimetypes = mime_types(x), ...) {
   bundle <- NextMethod()
-  if (tables_enabled() && "text/html" %in% mimetypes) {
+  if (display_enabled("tables") && "text/html" %in% mimetypes) {
     bundle$data[["text/html"]] <- matrix_html(x)
   }
   bundle
-}
-
-# Tables are on when the option says so, or else when jupyter.display is
-# attached.
-tables_enabled <- function() {
-  option <- getOption("jupyter.display.tables")
-  if (!is.null(option)) {
-    return(isTRUE(option))
-  }
-  is_attached()
-}
-
-is_attached <- function() {
-  "package:jupyter.display" %in% search()
 }
 
 data_frame_html <- function(x) {

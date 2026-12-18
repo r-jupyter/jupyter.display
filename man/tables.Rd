@@ -54,6 +54,8 @@ option decides instead, when it is set:
 \item \code{TRUE}: tables, whether jupyter.display is attached or not.
 \item \code{FALSE}: text only, as \code{print()} writes it.
 }
+
+See \code{\link[=display_methods]{display_methods()}} for the options of every representation.
 }
 
 \section{Options}{
