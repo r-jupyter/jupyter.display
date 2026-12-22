@@ -7,8 +7,8 @@
 display_options(..., group = NULL)
 }
 \arguments{
-\item{...}{Classes, as character vectors, unnamed, and options, named.
-\code{NULL} gives an option its default again.}
+\item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> Classes, as
+character vectors, unnamed, and options, named. \code{NULL} gives an option its default again.}
 
 \item{group}{Groups of classes, as in \code{display_methods()$group}, such as
 \code{"tables"}. Without classes or groups, all classes.}

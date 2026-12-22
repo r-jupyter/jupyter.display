@@ -118,6 +118,13 @@ test_that("empty data frames are tables", {
   )
 })
 
+test_that("display_options() splices options", {
+  limits <- list(max_rows = 4, max_cols = NULL)
+  local_display_options(group = "tables", !!!limits)
+
+  expect_identical(display_options("matrix")$matrix$max_rows, 4L)
+})
+
 test_that("limits must be numbers, at least 1", {
   expect_error(
     display_options(group = "tables", max_rows = 0),

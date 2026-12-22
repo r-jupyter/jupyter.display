@@ -95,6 +95,15 @@ test_that("subclasses follow their class", {
   expect_identical(mime_types(tibble::tibble(x = 1)), "text/plain")
 })
 
+test_that("display_classes() splices classes", {
+  classes <- list("matrix", c("table", "shiny.tag"))
+  expect_identical(
+    display_classes(!!!classes, "matrix"),
+    c("matrix", "table", "shiny.tag")
+  )
+  expect_identical(display_classes(!!!list()), represented_classes())
+})
+
 test_that("display_enable() and display_disable() return what they replace", {
   local_all(NA)
 
