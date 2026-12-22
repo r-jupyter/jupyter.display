@@ -21,7 +21,8 @@ Depends:
 Imports:
     base64enc,
     hera (>= 1.0.0),
-    htmltools
+    htmltools,
+    rlang
 Suggests:
     jsonlite,
     pillar,

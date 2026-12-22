@@ -19,7 +19,8 @@ display_restore(old)
 display_group(group)
 }
 \arguments{
-\item{...}{Classes, as character vectors.}
+\item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> Classes, as character
+vectors.}
 
 \item{group}{Groups of classes, as in \code{display_methods()$group}, such as
 \code{"tables"}. Without classes or groups, all classes.}

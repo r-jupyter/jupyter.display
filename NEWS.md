@@ -1,5 +1,9 @@
 # jupyter.display (development version)
 
+* `display_enable()`, `display_disable()`, `display_reset()` and
+  `display_options()` splice lists with `!!!`, such as
+  `display_options(group = "tables", !!!limits)`.
+
 * `display_methods()` lists the classes jupyter.display represents, as
   which MIME types, how, in which group, and whether each is on. Its
   documentation is the contract for adding a representation.

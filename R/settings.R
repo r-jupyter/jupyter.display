@@ -23,7 +23,8 @@
 #' 3. on, or for an opt-in representation (`display_methods()$opt_in`), on
 #'    while jupyter.display is attached.
 #'
-#' @param ... Classes, as character vectors.
+#' @param ... <[`dynamic-dots`][rlang::dyn-dots]> Classes, as character
+#'   vectors.
 #' @param group Groups of classes, as in `display_methods()$group`, such as
 #'   `"tables"`. Without classes or groups, all classes.
 #'
@@ -132,8 +133,8 @@ display_group <- function(group) {
 #' a subclass.
 #'
 #' @inheritParams display_enable
-#' @param ... Classes, as character vectors, unnamed, and options, named.
-#'   `NULL` gives an option its default again.
+#' @param ... <[`dynamic-dots`][rlang::dyn-dots]> Classes, as
+#'   character vectors, unnamed, and options, named. `NULL` gives an option its default again.
 #'
 #' @returns With options, their previous values, invisibly, as a list by
 #'   class: pass it to [display_restore()] to set them back. Without, the
@@ -148,7 +149,7 @@ display_group <- function(group) {
 #' display_restore(old)
 #' @export
 display_options <- function(..., group = NULL) {
-  args <- list(...)
+  args <- rlang::list2(...)
   named <- if (is.null(names(args))) {
     rep(FALSE, length(args))
   } else {
@@ -260,7 +261,7 @@ display_set <- function(classes, value) {
 # represented when none is. Any class can be given: a subclass of a class
 # represented, such as "tbl_df", follows its settings unless it has its own.
 display_classes <- function(..., group = NULL) {
-  classes <- c(..., unlist(lapply(group, display_group)))
+  classes <- unlist(c(rlang::list2(...), lapply(group, display_group)))
   if (is.null(classes)) {
     return(represented_classes())
   }
