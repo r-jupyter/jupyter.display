@@ -64,7 +64,7 @@ checks it. Run R with `LANGUAGE=en`, so that messages are in English.
   row in `display_methods()`, in a group (`representations`).
 - Text from values is escaped before it goes into HTML.
 - It must load and work outside a kernel.
-- `R (>= 4.5.0)` in DESCRIPTION and the oldest R in
+- `R (>= 4.6.0)` in DESCRIPTION and the oldest R in
   `.github/workflows/R-CMD-check.yaml` change together.
 
 ## The website
