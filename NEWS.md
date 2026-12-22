@@ -1,5 +1,7 @@
 # jupyter.display (development version)
 
+* jupyter.display needs R 4.6.0 or later, as hera and xeus-r do.
+
 * `display_enable()`, `display_disable()`, `display_reset()` and
   `display_options()` splice lists with `!!!`, such as
   `display_options(group = "tables", !!!limits)`.
