@@ -6,9 +6,16 @@
   `display_options()` splice lists with `!!!`, such as
   `display_options(group = "tables", !!!limits)`.
 
-* `display_methods()` lists the classes jupyter.display represents, as
-  which MIME types, how, in which group, and whether each is on. Its
-  documentation is the contract for adding a representation.
+* Packages offer other representations of a class, such as data frames as
+  interactive tables, with `display_provide()`, and users choose one with
+  `display_use()`. Loading such a package changes nothing until then. A
+  class can also join a group by a conversion, such as an Arrow table as a
+  table (#4).
+
+* `display_methods()` lists the representations of each class
+  jupyter.display represents, its own and those other packages provide: the
+  one in use, what it offers, its MIME types, its group, and whether the
+  class is on.
 
 * `display_disable()` turns representations off by class, such as
   `display_disable("matrix")`, or by group, `display_disable(group =

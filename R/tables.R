@@ -27,6 +27,8 @@
 #' [display_disable()] decide instead, for data frames or matrices, or both
 #' with `group = "tables"`.
 #'
+#' Other packages may offer other tables: [display_use()] chooses one.
+#'
 #' `display_options(group = "tables", max_rows = , max_cols = )` sets the
 #' most rows and columns a table shows, 60 and 20 by default: see
 #' [display_options()].
@@ -51,46 +53,66 @@ NULL
 #' @rdname tables
 #' @exportS3Method hera::mime_types
 mime_types.data.frame <- function(x) {
-  if (display_enabled("data.frame", x)) {
-    c("text/plain", "text/html")
-  } else {
-    NextMethod()
+  provider <- provider_in_use("data.frame", x)
+  if (is.null(provider)) {
+    return(NextMethod())
   }
+  c("text/plain", provider$mime_types)
 }
 
 #' @rdname tables
 #' @exportS3Method hera::mime_types
 mime_types.matrix <- function(x) {
-  if (display_enabled("matrix", x)) {
-    c("text/plain", "text/html")
-  } else {
-    NextMethod()
+  provider <- provider_in_use("matrix", x)
+  if (is.null(provider)) {
+    return(NextMethod())
   }
+  c("text/plain", provider$mime_types)
 }
 
 #' @rdname tables
 #' @exportS3Method hera::mime_bundle
 mime_bundle.data.frame <- function(x, mimetypes = mime_types(x), ...) {
-  bundle <- NextMethod()
-  if (display_enabled("data.frame", x) && "text/html" %in% mimetypes) {
-    bundle$data[["text/html"]] <- data_frame_html(x)
+  provider <- provider_in_use("data.frame", x)
+  if (is.null(provider)) {
+    return(NextMethod())
   }
-  bundle
+  bundle <- NextMethod(mimetypes = intersect(mimetypes, "text/plain"))
+  provided_bundle(bundle, provider, "data.frame", x, mimetypes)
 }
 
 #' @rdname tables
 #' @exportS3Method hera::mime_bundle
 mime_bundle.matrix <- function(x, mimetypes = mime_types(x), ...) {
-  bundle <- NextMethod()
-  if (display_enabled("matrix", x) && "text/html" %in% mimetypes) {
-    bundle$data[["text/html"]] <- matrix_html(x)
+  provider <- provider_in_use("matrix", x)
+  if (is.null(provider)) {
+    return(NextMethod())
   }
-  bundle
+  bundle <- NextMethod(mimetypes = intersect(mimetypes, "text/plain"))
+  provided_bundle(bundle, provider, "matrix", x, mimetypes)
 }
 
-data_frame_html <- function(x) {
-  rows <- truncated(nrow(x), display_option("data.frame", "max_rows", x))
-  cols <- truncated(ncol(x), display_option("data.frame", "max_cols", x))
+# The representation "table", of a data frame or a matrix. `options` are those
+# of the class it is for, which may be one converted to a data frame.
+table_bundle <- function(x, options) {
+  html <- if (is.data.frame(x)) {
+    data_frame_html(x, options)
+  } else if (is.matrix(x)) {
+    matrix_html(x, options)
+  } else {
+    stop(
+      "A table is made from a data frame or a matrix, not from ",
+      class(x)[[1L]],
+      ".",
+      call. = FALSE
+    )
+  }
+  list(data = list("text/html" = html))
+}
+
+data_frame_html <- function(x, options) {
+  rows <- truncated(nrow(x), options$max_rows)
+  cols <- truncated(ncol(x), options$max_cols)
 
   cells <- matrix(
     character(),
@@ -152,9 +174,9 @@ local_pillar_html <- function(envir = parent.frame()) {
   do.call(on.exit, list(substitute(options(old)), add = TRUE), envir = envir)
 }
 
-matrix_html <- function(x) {
-  rows <- truncated(nrow(x), display_option("matrix", "max_rows", x))
-  cols <- truncated(ncol(x), display_option("matrix", "max_cols", x))
+matrix_html <- function(x, options) {
+  rows <- truncated(nrow(x), options$max_rows)
+  cols <- truncated(ncol(x), options$max_cols)
 
   values <- x[rows$index, cols$index, drop = FALSE]
   cells <- matrix(character(), nrow = nrow(values), ncol = ncol(values))

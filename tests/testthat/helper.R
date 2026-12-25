@@ -29,6 +29,7 @@ local_display_options <- function(..., .local_envir = parent.frame()) {
 local_frontend <- function(announce = TRUE, .local_envir = parent.frame()) {
   enabled <- the$enabled
   options <- the$options
+  local_providers(.local_envir = .local_envir)
   withr::defer(
     {
       the$enabled <- enabled
@@ -63,4 +64,36 @@ display_sent <- function(kernel) {
 
 catalogue_entry <- function(classes, class) {
   Filter(function(entry) identical(entry$class, class), classes)[[1]]
+}
+
+# Provided representations and the choices among them are restored after the
+# calling test. Methods registered for new classes stay, and do nothing
+# without providers.
+local_providers <- function(.local_envir = parent.frame()) {
+  providers <- the$providers
+  use <- the$use
+  withr::defer(
+    {
+      the$providers <- providers
+      the$use <- use
+    },
+    envir = .local_envir
+  )
+}
+
+# Provides a representation whose HTML is its name.
+provide_named <- function(class, name, ...) {
+  display_provide(
+    class,
+    name = name,
+    description = paste("The word", name),
+    mime_bundle = function(x, mimetypes, ...) {
+      list(data = list("text/html" = name))
+    },
+    ...
+  )
+}
+
+html_of <- function(x) {
+  mime_bundle(x, c("text/plain", "text/html"))$data[["text/html"]]
 }

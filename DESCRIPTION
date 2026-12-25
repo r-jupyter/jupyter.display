@@ -13,7 +13,7 @@ Description: Represent everyday R values in 'Jupyter' notebooks run by the
     and need no frontend extension. Without the package, values show as
     print() writes them.
 License: MIT + file LICENSE
-URL: https://r-jupyter.github.io/jupyter.display/, https://github.com/r-jupyter/jupyter.display
+URL: https://paon.science/jupyter.display/, https://github.com/r-jupyter/jupyter.display
 BugReports: https://github.com/r-jupyter/jupyter.display/issues
 Encoding: UTF-8
 Depends:

@@ -13,8 +13,10 @@ export(display_enable)
 export(display_group)
 export(display_methods)
 export(display_options)
+export(display_provide)
 export(display_reset)
 export(display_restore)
+export(display_use)
 importFrom(hera,
   mime_bundle,
   mime_types

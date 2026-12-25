@@ -163,6 +163,7 @@ frontend_set <- function(settings, request = NULL) {
   for (i in seq_along(settings)) {
     enabled <- the$enabled
     options <- the$options
+    use <- the$use
     error <- tryCatch(
       {
         apply_setting(settings[[i]])
@@ -173,6 +174,7 @@ frontend_set <- function(settings, request = NULL) {
     if (!is.null(error)) {
       the$enabled <- enabled
       the$options <- options
+      the$use <- use
       errors[[length(errors) + 1L]] <- list(index = i - 1L, message = error)
     }
   }
@@ -231,7 +233,11 @@ apply_setting <- function(setting) {
     display_set(classes, NA)
     for (class in classes) {
       the$options[[class]] <- NULL
+      the$use[[class]] <- NULL
     }
+  }
+  if (!is.null(setting$provider)) {
+    display_use(classes, setting$provider)
   }
   if (!is.null(enabled)) {
     display_set(classes, enabled)
@@ -240,31 +246,6 @@ apply_setting <- function(setting) {
     do.call(display_options, c(as.list(classes), options))
   }
   invisible()
-}
-
-# Each class has one provider for now, which can only be chosen again.
-check_provider <- function(classes, provider) {
-  if (!is_string(provider)) {
-    stop("`provider` must be a string.", call. = FALSE)
-  }
-  for (class in classes) {
-    providers <- if (class %in% represented_classes()) {
-      representations[[class_group(class)]]$provider
-    } else {
-      vapply(representations, `[[`, "", "provider", USE.NAMES = FALSE)
-    }
-    if (!provider %in% providers) {
-      stop(
-        sprintf(
-          "%s has no provider %s. Its providers: %s.",
-          class,
-          provider,
-          paste(providers, collapse = ", ")
-        ),
-        call. = FALSE
-      )
-    }
-  }
 }
 
 # The rows of a data frame, as lists without their missing fields: the kernel
@@ -299,7 +280,8 @@ catalogue_classes <- function() {
   subclasses <- setdiff(
     c(
       names(Filter(Negate(is.na), the$enabled)),
-      names(Filter(length, the$options))
+      names(Filter(length, the$options)),
+      names(the$use)
     ),
     represented_classes()
   )
@@ -307,27 +289,31 @@ catalogue_classes <- function() {
 }
 
 catalogue_class <- function(class) {
-  group <- class_group(class)
-  representation <- representations[[group]]
-  options <- representation$options %||% list()
-  list(
+  options <- group_options(class)
+  out <- list(
     class = class,
     represented = TRUE,
-    group = group,
-    opt_in = representation$opt_in,
+    group = class_group(class),
+    opt_in = class_opt_in(class),
     enabled = display_enabled(class),
     customized = has_settings(class),
-    provider = representation$provider,
-    providers = list(list(
-      name = representation$provider,
-      package = "jupyter.display",
-      description = representation$approach,
-      mime_types = as.list(setdiff(representation$mime_types, "text/plain"))
-    )),
+    provider = used_provider(class),
+    providers = unname(lapply(class_providers(class), catalogue_provider)),
     options = unname(lapply(names(options), function(name) {
       catalogue_option(name, options[[name]], display_option(class, name))
     }))
   )
+  Filter(Negate(is.null), out)
+}
+
+catalogue_provider <- function(provider) {
+  out <- list(
+    name = provider$name,
+    package = provider$package,
+    description = provider$description,
+    mime_types = as.list(provider$mime_types)
+  )
+  Filter(Negate(is.null), out)
 }
 
 catalogue_subclass <- function(class) {
@@ -338,6 +324,7 @@ catalogue_subclass <- function(class) {
   if (!is.na(enabled)) {
     out$enabled <- enabled
   }
+  out$provider <- the$use[[class]]
   out$options <- unname(lapply(names(set), function(name) {
     catalogue_option(name, known[[name]], set[[name]])
   }))
@@ -360,5 +347,6 @@ catalogue_option <- function(name, option, value) {
 # Whether a class has settings of its own.
 has_settings <- function(class) {
   !is.na(the$enabled[[class]] %||% NA) ||
+    !is.null(the$use[[class]]) ||
     length(Filter(Negate(is.null), the$options[[class]] %||% list())) > 0L
 }

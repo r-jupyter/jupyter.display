@@ -36,44 +36,51 @@ NULL
 #' @rdname tags
 #' @exportS3Method hera::mime_types
 mime_types.shiny.tag <- function(x) {
-  if (display_enabled("shiny.tag", x)) {
-    c("text/plain", "text/html")
-  } else {
-    NextMethod()
+  provider <- provider_in_use("shiny.tag", x)
+  if (is.null(provider)) {
+    return(NextMethod())
   }
+  c("text/plain", provider$mime_types)
 }
 
 #' @rdname tags
 #' @exportS3Method hera::mime_types
 mime_types.shiny.tag.list <- function(x) {
-  if (display_enabled("shiny.tag.list", x)) {
-    c("text/plain", "text/html")
-  } else {
-    NextMethod()
+  provider <- provider_in_use("shiny.tag.list", x)
+  if (is.null(provider)) {
+    return(NextMethod())
   }
+  c("text/plain", provider$mime_types)
 }
 
 #' @rdname tags
 #' @exportS3Method hera::mime_bundle
 mime_bundle.shiny.tag <- function(x, mimetypes = mime_types(x), ...) {
-  mime_bundle_html_tags(x, mimetypes, NextMethod(), "shiny.tag")
+  provider <- provider_in_use("shiny.tag", x)
+  if (is.null(provider)) {
+    return(NextMethod())
+  }
+  bundle <- NextMethod(mimetypes = intersect(mimetypes, "text/plain"))
+  provided_bundle(bundle, provider, "shiny.tag", x, mimetypes)
 }
 
 #' @rdname tags
 #' @exportS3Method hera::mime_bundle
 mime_bundle.shiny.tag.list <- function(x, mimetypes = mime_types(x), ...) {
-  mime_bundle_html_tags(x, mimetypes, NextMethod(), "shiny.tag.list")
+  provider <- provider_in_use("shiny.tag.list", x)
+  if (is.null(provider)) {
+    return(NextMethod())
+  }
+  bundle <- NextMethod(mimetypes = intersect(mimetypes, "text/plain"))
+  provided_bundle(bundle, provider, "shiny.tag.list", x, mimetypes)
 }
 
-# `bundle` is hera's, with text/plain: the kernel's text for the tags, their
-# HTML source. `class` is the one whose method this is.
-mime_bundle_html_tags <- function(x, mimetypes, bundle, class) {
-  if (display_enabled(class, x) && "text/html" %in% mimetypes) {
-    bundle$data[["text/html"]] <- html_page(x)
-    bundle$metadata[["text/html"]] <- list(isolated = TRUE)
-  }
-
-  bundle
+# The representation "page", of htmltools tags.
+page_bundle <- function(x) {
+  list(
+    data = list("text/html" = html_page(x)),
+    metadata = list("text/html" = list(isolated = TRUE))
+  )
 }
 
 html_page <- function(x) {

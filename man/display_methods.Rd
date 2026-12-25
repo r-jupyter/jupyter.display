@@ -7,25 +7,30 @@
 display_methods()
 }
 \value{
-A data frame with a row for each class, and columns:
+A data frame with a row for each representation of each class,
+and columns:
 \itemize{
 \item \code{class}: the class.
-\item \code{mime_types}: the MIME types it is represented as, when on, comma
-separated.
-\item \code{approach}: how.
-\item \code{group}: the group of representations it is in, to turn them on or
-off together, as in \code{display_disable(group = "tables")}.
-\item \code{options}: the names of its options, comma separated, which
-\code{\link[=display_options]{display_options()}} sets.
-\item \code{opt_in}: \code{TRUE} when, without the option, it is on only while
-jupyter.display is attached.
-\item \code{enabled}: whether it is on now.
-\item \code{topic}: the help topic that documents it.
+\item \code{provider}: the name of the representation, for \code{\link[=display_use]{display_use()}}.
+\item \code{package}: the package that provides it, \code{NA} when it was provided from
+the session.
+\item \code{used}: whether it is the one in use for the class.
+\item \code{mime_types}: the MIME types it gives, when on, comma separated.
+\item \code{description}: what it offers.
+\item \code{group}: the group of representations the class is in, to turn them on
+or off together, as in \code{display_disable(group = "tables")}, or \code{NA}.
+\item \code{options}: the names of the options of the class, comma separated,
+which \code{\link[=display_options]{display_options()}} sets.
+\item \code{opt_in}: \code{TRUE} when, without the option, the class is represented
+only while jupyter.display is attached.
+\item \code{enabled}: whether the class is represented now.
+\item \code{topic}: the help topic of jupyter.display that documents it, or \code{NA}.
 }
 }
 \description{
-\code{display_methods()} lists the classes jupyter.display represents: the
-MIME types it represents them as, its approach, and whether it is on.
+\code{display_methods()} lists the classes jupyter.display represents, and the
+representations of each, its own and those other packages provide: which
+one is in use, what it offers, its MIME types, and whether the class is on.
 }
 \section{Turning representations on or off}{
 
@@ -41,28 +46,30 @@ their own ways to turn them off.
 
 \section{Adding a representation}{
 
-A class joins jupyter.display with:
+Another package offers a representation of a class with
+\code{\link[=display_provide]{display_provide()}}, and users choose it with \code{\link[=display_use]{display_use()}}. For its own
+classes, it registers methods for hera's generics, and doesn't need
+jupyter.display.
+
+A class that jupyter.display represents itself has:
 \itemize{
 \item methods for both of hera's generics, registered with
-\verb{@exportS3Method hera::mime_types} and \verb{@exportS3Method hera::mime_bundle};
+\verb{@exportS3Method hera::mime_types} and \verb{@exportS3Method hera::mime_bundle}.
+They ask \verb{provider_in_use(<class>, x)}, which follows the settings of
+\code{x}'s subclasses too, and leave everything to \code{NextMethod()} when there
+is none;
 \item \code{text/plain} left to hera's default method, reached with \code{NextMethod()}:
 the kernel's text, or what \code{print()} writes;
 \item only the MIME types asked for in \code{mimetypes} computed;
 \item text from the value escaped before it goes into HTML;
-\item a switch: the methods ask \verb{display_enabled(<class>, x)}, which follows
-the settings of \code{x}'s subclasses too, and leave everything to
-\code{NextMethod()} when it is off; options, likewise, with
-\verb{display_option(<class>, <name>, x)};
 \item an opt-in when the class is one of R's own, such as data frames: on
 while jupyter.display is attached, never because another package
 loaded it;
-\item a row here, with a name for the representation, as frontends offer it,
-and a description, type and default for each option. A test checks that the methods registered and the rows
-listed are the same classes, and that each can be turned off.
+\item a place in a group of \code{representations}, with a name for the
+representation, a description, and a type and default for each option.
+A test checks that the methods registered and the classes listed are the
+same, and that each can be turned off.
 }
-
-A package that represents its own classes doesn't need jupyter.display:
-it registers methods for hera's generics itself.
 }
 
 \examples{
