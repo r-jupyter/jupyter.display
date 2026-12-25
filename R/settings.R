@@ -65,13 +65,17 @@ display_reset <- function(..., group = NULL) {
 }
 
 #' @rdname display_enable
-#' @param old What `display_enable()`, `display_disable()`, `display_reset()`
-#'   or [display_options()] returned.
+#' @param old What `display_enable()`, `display_disable()`, `display_reset()`,
+#'   [display_options()] or [display_use()] returned.
 #' @export
 display_restore <- function(old) {
   if (is.logical(old) && !is.null(names(old))) {
     for (class in display_classes(names(old))) {
       the$enabled[[class]] <- old[[class]]
+    }
+  } else if (is.character(old) && !is.null(names(old))) {
+    for (class in display_classes(names(old))) {
+      the$use[[class]] <- if (!is.na(old[[class]])) old[[class]]
     }
   } else if (is.list(old) && !is.null(names(old))) {
     for (class in display_classes(names(old))) {
@@ -105,7 +109,10 @@ display_group <- function(group) {
       call. = FALSE
     )
   }
-  representations[[group]]$classes
+  Filter(
+    function(class) identical(class_group(class), group),
+    represented_classes()
+  )
 }
 
 #' Options of representations
@@ -158,18 +165,15 @@ display_options <- function(..., group = NULL) {
   classes <- display_classes(unlist(args[!named]), group = group)
   values <- args[named]
 
-  # The options of a class jupyter.display represents, with their defaults;
-  # those set, for a subclass.
+  # The options of a class in a group, with their defaults; those set, for
+  # another class.
   current <- lapply(
     stats::setNames(classes, classes),
     function(class) {
-      if (!class %in% represented_classes()) {
+      if (is.null(class_group(class))) {
         return(Filter(Negate(is.null), the$options[[class]] %||% list()))
       }
-      known <- class_options(class)
-      lapply(stats::setNames(names(known), names(known)), function(name) {
-        display_option(class, name)
-      })
+      group_option_values(class)
     }
   )
   if (!length(values)) {
@@ -211,18 +215,37 @@ display_options <- function(..., group = NULL) {
   invisible(old)
 }
 
-# State of the session, by class: whether representations are on, and their
-# options.
+# State of the session, by class: whether representations are on, their
+# options, the provider chosen, and the providers other packages registered.
 the <- new.env(parent = emptyenv())
 the$enabled <- list()
 the$options <- list()
+the$use <- list()
+the$providers <- list()
 
-# The options of the representation of `class`, with their defaults and
-# checks. A subclass may have those of any group: which one represents it
-# depends on its parents.
+# The options of the group of `class`, with their defaults and checks: none
+# without a group.
+group_options <- function(class) {
+  group <- class_group(class)
+  if (is.null(group)) {
+    return(list())
+  }
+  representations[[group]]$options %||% list()
+}
+
+# Their values for `x`.
+group_option_values <- function(class, x = NULL) {
+  known <- names(group_options(class))
+  lapply(stats::setNames(known, known), function(name) {
+    display_option(class, name, x)
+  })
+}
+
+# The options that can be set for `class`. Without a group, it may have those
+# of any: a subclass is represented as one of its parents, or can be.
 class_options <- function(class) {
-  if (class %in% represented_classes()) {
-    return(representations[[class_group(class)]]$options %||% list())
+  if (!is.null(class_group(class))) {
+    return(group_options(class))
   }
   options <- list()
   for (representation in representations) {
@@ -271,20 +294,44 @@ display_classes <- function(..., group = NULL) {
   unique(classes)
 }
 
-represented_classes <- function() {
+# The classes that jupyter.display has methods for.
+own_classes <- function() {
   unlist(lapply(representations, `[[`, "classes"), use.names = FALSE)
 }
 
-# The group of a class.
+# These, and those that only other packages represent.
+represented_classes <- function() {
+  union(own_classes(), names(the$providers))
+}
+
+# The group of a class: that of jupyter.display's own, or the one a provider
+# made it join (`use`). NULL without one.
 class_group <- function(class) {
   for (group in names(representations)) {
     if (class %in% representations[[group]]$classes) {
       return(group)
     }
   }
-  stop(sprintf("Unknown class: %s.", class), call. = FALSE)
+  for (provider in the$providers[[class]]) {
+    if (!is.null(provider$group)) {
+      return(provider$group)
+    }
+  }
+  NULL
 }
 
+# Whether a class is represented only while jupyter.display is attached.
+# Always for those of other packages: loading them changes nothing.
+class_opt_in <- function(class) {
+  !class %in% own_classes() || representations[[class_group(class)]]$opt_in
+}
+
+# The name of the provider chosen for a class, or its default.
+used_provider <- function(class) {
+  providers <- names(class_providers(class))
+  chosen <- the$use[[class]]
+  if (!is.null(chosen) && chosen %in% providers) chosen else providers[[1L]]
+}
 
 # Whether the representation of `x` by the method for `class` is on: as
 # display_enable() or display_disable() set it for the first of its classes
@@ -304,7 +351,7 @@ display_enabled <- function(class, x = NULL) {
   if (isTRUE(setting) || isFALSE(setting)) {
     return(setting)
   }
-  !representations[[class_group(class)]]$opt_in || is_attached()
+  !class_opt_in(class) || is_attached()
 }
 
 # The classes whose settings apply to `x`, represented by the method for

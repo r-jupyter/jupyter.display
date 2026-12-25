@@ -1,8 +1,9 @@
 #' The representations jupyter.display gives
 #'
 #' @description
-#' `display_methods()` lists the classes jupyter.display represents: the
-#' MIME types it represents them as, its approach, and whether it is on.
+#' `display_methods()` lists the classes jupyter.display represents, and the
+#' representations of each, its own and those other packages provide: which
+#' one is in use, what it offers, its MIME types, and whether the class is on.
 #'
 #' @section Turning representations on or off:
 #' [display_disable()] turns the representations of classes off, and
@@ -15,57 +16,87 @@
 #' their own ways to turn them off.
 #'
 #' @section Adding a representation:
-#' A class joins jupyter.display with:
+#' Another package offers a representation of a class with
+#' [display_provide()], and users choose it with [display_use()]. For its own
+#' classes, it registers methods for hera's generics, and doesn't need
+#' jupyter.display.
+#'
+#' A class that jupyter.display represents itself has:
 #'
 #' * methods for both of hera's generics, registered with
-#'   `@exportS3Method hera::mime_types` and `@exportS3Method hera::mime_bundle`;
+#'   `@exportS3Method hera::mime_types` and `@exportS3Method hera::mime_bundle`.
+#'   They ask `provider_in_use(<class>, x)`, which follows the settings of
+#'   `x`'s subclasses too, and leave everything to `NextMethod()` when there
+#'   is none;
 #' * `text/plain` left to hera's default method, reached with `NextMethod()`:
 #'   the kernel's text, or what `print()` writes;
 #' * only the MIME types asked for in `mimetypes` computed;
 #' * text from the value escaped before it goes into HTML;
-#' * a switch: the methods ask `display_enabled(<class>, x)`, which follows
-#'   the settings of `x`'s subclasses too, and leave everything to
-#'   `NextMethod()` when it is off; options, likewise, with
-#'   `display_option(<class>, <name>, x)`;
 #' * an opt-in when the class is one of R's own, such as data frames: on
 #'   while jupyter.display is attached, never because another package
 #'   loaded it;
-#' * a row here, with a name for the representation, as frontends offer it,
-#'   and a description, type and default for each option. A test checks that the methods registered and the rows
-#'   listed are the same classes, and that each can be turned off.
+#' * a place in a group of `representations`, with a name for the
+#'   representation, a description, and a type and default for each option.
+#'   A test checks that the methods registered and the classes listed are the
+#'   same, and that each can be turned off.
 #'
-#' A package that represents its own classes doesn't need jupyter.display:
-#' it registers methods for hera's generics itself.
-#'
-#' @returns A data frame with a row for each class, and columns:
+#' @returns A data frame with a row for each representation of each class,
+#'   and columns:
 #'   * `class`: the class.
-#'   * `mime_types`: the MIME types it is represented as, when on, comma
-#'     separated.
-#'   * `approach`: how.
-#'   * `group`: the group of representations it is in, to turn them on or
-#'     off together, as in `display_disable(group = "tables")`.
-#'   * `options`: the names of its options, comma separated, which
-#'     [display_options()] sets.
-#'   * `opt_in`: `TRUE` when, without the option, it is on only while
-#'     jupyter.display is attached.
-#'   * `enabled`: whether it is on now.
-#'   * `topic`: the help topic that documents it.
+#'   * `provider`: the name of the representation, for [display_use()].
+#'   * `package`: the package that provides it, `NA` when it was provided from
+#'     the session.
+#'   * `used`: whether it is the one in use for the class.
+#'   * `mime_types`: the MIME types it gives, when on, comma separated.
+#'   * `description`: what it offers.
+#'   * `group`: the group of representations the class is in, to turn them on
+#'     or off together, as in `display_disable(group = "tables")`, or `NA`.
+#'   * `options`: the names of the options of the class, comma separated,
+#'     which [display_options()] sets.
+#'   * `opt_in`: `TRUE` when, without the option, the class is represented
+#'     only while jupyter.display is attached.
+#'   * `enabled`: whether the class is represented now.
+#'   * `topic`: the help topic of jupyter.display that documents it, or `NA`.
 #'
 #' @examples
 #' display_methods()
 #' @export
 display_methods <- function() {
-  rows <- lapply(names(representations), function(name) {
-    representation <- representations[[name]]
+  rows <- lapply(represented_classes(), function(class) {
+    providers <- class_providers(class)
+    group <- class_group(class)
+    column <- function(field) {
+      vapply(
+        providers,
+        function(provider) provider[[field]] %||% NA_character_,
+        character(1),
+        USE.NAMES = FALSE
+      )
+    }
+    package <- column("package")
     data.frame(
-      class = representation$classes,
-      mime_types = paste(representation$mime_types, collapse = ", "),
-      approach = representation$approach,
-      group = name,
-      opt_in = representation$opt_in,
-      options = paste(names(representation$options), collapse = ", "),
-      enabled = vapply(representation$classes, display_enabled, logical(1)),
-      topic = name
+      class = class,
+      provider = column("name"),
+      package = package,
+      used = column("name") == used_provider(class),
+      mime_types = vapply(
+        providers,
+        function(provider) {
+          paste(c("text/plain", provider$mime_types), collapse = ", ")
+        },
+        character(1),
+        USE.NAMES = FALSE
+      ),
+      description = column("description"),
+      group = group %||% NA_character_,
+      opt_in = class_opt_in(class),
+      options = paste(names(group_options(class)), collapse = ", "),
+      enabled = display_enabled(class),
+      topic = ifelse(
+        package %in% "jupyter.display",
+        group %||% NA_character_,
+        NA_character_
+      )
     )
   })
   do.call(rbind, rows)
@@ -94,16 +125,18 @@ count_option <- function(default, description) {
 }
 
 # The groups of representations, by name: the name is their help topic.
+# `render` gives a bundle for a value, the MIME types and the options.
 representations <- list(
   tables = list(
     classes = c("data.frame", "matrix"),
     provider = "table",
-    mime_types = c("text/plain", "text/html"),
-    approach = paste(
+    mime_types = "text/html",
+    description = paste(
       "HTML table, with the dimensions and column types;",
       "the first and last rows and columns of large ones"
     ),
     opt_in = TRUE,
+    render = function(x, mimetypes, options) table_bundle(x, options),
     options = list(
       max_rows = count_option(60L, "The most rows a table shows"),
       max_cols = count_option(20L, "The most columns a table shows")
@@ -112,11 +145,12 @@ representations <- list(
   tags = list(
     classes = c("shiny.tag", "shiny.tag.list"),
     provider = "page",
-    mime_types = c("text/plain", "text/html"),
-    approach = paste(
+    mime_types = "text/html",
+    description = paste(
       "Standalone HTML page, shown isolated,",
       "with its HTML dependencies inlined"
     ),
-    opt_in = FALSE
+    opt_in = FALSE,
+    render = function(x, mimetypes, options) page_bundle(x)
   )
 )

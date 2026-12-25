@@ -1,4 +1,4 @@
-url: https://r-jupyter.github.io/jupyter.display/
+url: https://paon.science/jupyter.display/
 
 # The look, the navigation bar and the footer of every r-jupyter site:
 # https://github.com/r-jupyter/jupyter.pkgdown
@@ -15,3 +15,8 @@ reference:
       - display_methods
       - display_enable
       - display_options
+  - title: Other packages' representations
+    desc: Choosing one, or offering it from a package.
+    contents:
+      - display_use
+      - display_provide

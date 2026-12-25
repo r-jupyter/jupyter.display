@@ -25,8 +25,8 @@ vectors.}
 \item{group}{Groups of classes, as in \code{display_methods()$group}, such as
 \code{"tables"}. Without classes or groups, all classes.}
 
-\item{old}{What \code{display_enable()}, \code{display_disable()}, \code{display_reset()}
-or \code{\link[=display_options]{display_options()}} returned.}
+\item{old}{What \code{display_enable()}, \code{display_disable()}, \code{display_reset()},
+\code{\link[=display_options]{display_options()}} or \code{\link[=display_use]{display_use()}} returned.}
 }
 \value{
 \itemize{

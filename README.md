@@ -12,8 +12,7 @@ tibbles and matrices as tables, and
 values show as `print()` writes them.
 
 > [!NOTE]
-> Experimental, and not released. It needs the next release of xeus-r,
-> 1.0.0, and of hera, which are not out yet either.
+> Experimental, and not released yet. It needs xeus-r 1.0.0 and hera 1.0.0.
 
 ```r
 library(jupyter.display)
@@ -46,6 +45,15 @@ sets their options, such as the size of tables:
 
 ```r
 display_options(group = "tables", max_rows = 100)
+```
+
+Other packages can offer representations of the same classes, such as data
+frames as interactive tables, with `display_provide()`. Loading them changes
+nothing: `display_methods()` lists what they offer, and `display_use()`
+chooses, here for a package that provides `"reactable"`:
+
+```r
+display_use("data.frame", "reactable")
 ```
 
 The JupyterLab extension

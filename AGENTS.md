@@ -16,6 +16,9 @@ extension.
 - `R/display_methods.R`: `display_methods()`, the classes represented, and
   the contract for adding one (in its documentation). A test checks it
   against the methods registered.
+- `R/providers.R`: representations that other packages offer
+  (`display_provide()`), the choice among them (`display_use()`), and
+  `provider_in_use()`, which every method asks.
 - `R/settings.R`: turning classes on or off, by class or group, and the
   options of representations (`display_options()`), which each group declares
   in `representations`, with their defaults and checks.
@@ -59,9 +62,12 @@ checks it. Run R with `LANGUAGE=en`, so that messages are in English.
   frames, are opt-in: on when the package is attached, or by
   `display_enable()`, never because another package loaded it.
 - Each class can be turned off on its own, with `display_disable()`, and the
-  methods ask `display_enabled(<class>)`. The settings are functions, and
+  methods ask `provider_in_use(<class>, x)`, `NULL` when it is off. The settings are functions, and
   the one option, `jupyter.display`, turns them all off. Each class has a
   row in `display_methods()`, in a group (`representations`).
+- One method per class: other packages never register theirs for a class
+  they don't own, they provide a representation. Loading one changes
+  nothing for the classes represented here, until the user chooses it.
 - Text from values is escaped before it goes into HTML.
 - It must load and work outside a kernel.
 - `R (>= 4.6.0)` in DESCRIPTION and the oldest R in
@@ -69,7 +75,7 @@ checks it. Run R with `LANGUAGE=en`, so that messages are in English.
 
 ## The website
 
-https://r-jupyter.github.io/jupyter.display/, built by pkgdown with the
+https://paon.science/jupyter.display/, built by pkgdown with the
 r-jupyter template, [jupyter.pkgdown](https://github.com/r-jupyter/jupyter.pkgdown),
 and published by the pkgdown workflow from main. `_pkgdown.yml` holds only
 what is this package's own: its URL, reference sections and articles.
