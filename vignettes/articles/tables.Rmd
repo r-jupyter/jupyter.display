@@ -37,7 +37,7 @@ A large data frame shows its first and last rows, and columns: 60 rows and 20
 columns at most, unless you choose otherwise with `display_options()`:
 
 ```{r}
-display_options("data.frame", max_rows = 6)
+display_options("data.frame", max_rows = 8)
 
 starwars |>
   select(name, height, mass, species, homeworld)
@@ -47,7 +47,7 @@ starwars |>
 jupyter.pkgdown::jupyterlab_screenshot(
   "figures/large-light.png",
   dark = "figures/large-dark.png",
-  alt = "The starwars tibble, 87 × 5, with its first three and last three rows, and a row of vertical dots between them"
+  alt = "The starwars tibble, 87 × 5, with its first four and last four rows, and a row of vertical dots between them"
 )
 ```
 
@@ -134,8 +134,7 @@ jupyter.pkgdown::jupyterlab_screenshot(
 
 ## Choose what shows
 
-`display_methods()` lists the classes that jupyter.display represents, how, and
-whether they are on. Turn one off to see its text, and on again:
+Each class can be turned off, to see its text, and on again:
 
 ```{r}
 display_disable("data.frame")
@@ -219,3 +218,24 @@ A package can offer representations in the same way, for the people who use it t
 choose: see `display_provide()`. For a class of your own, write hera's methods
 instead: see
 [Representations](https://paon.science/hera/articles/representations.html) in hera.
+
+## What is available
+
+`display_methods()` lists the classes that jupyter.display represents, and the
+representations of each. Here matrices have two, with the one added above, which is
+the one used:
+
+```{r}
+display_methods()[c("class", "provider", "used", "description")]
+```
+
+```{r, echo = FALSE, eval = TRUE}
+jupyter.pkgdown::jupyterlab_screenshot(
+  "figures/methods-light.png",
+  dark = "figures/methods-dark.png",
+  alt = "A table with a row for each representation: data.frame, matrix twice, shiny.tag, shiny.tag.list, gt_tbl and gt_group. For matrix, the provider correlations is used, and table is not"
+)
+```
+
+It has more columns, such as the package that provides each representation, its
+options, and whether the class is on: see `display_methods()`.
