@@ -56,7 +56,8 @@ them, as without jupyter.display.
 Whether a representation is on is, in order:
 \enumerate{
 \item as \code{display_enable()} or \code{display_disable()} set it for the first of
-its classes that has a setting, in the order of \code{class(x)};
+its classes that has a setting, in the order of \code{class(x)}. \code{anova} and
+\code{mts} are off unless set, as their \code{print()} says more than a table;
 \item as the \code{jupyter.display} option says, \code{TRUE} or \code{FALSE}, for all
 classes;
 \item on, or for an opt-in representation (\code{display_methods()$opt_in}), on

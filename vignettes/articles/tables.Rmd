@@ -1,0 +1,241 @@
+---
+title: "Tables and HTML in notebooks"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
+```
+
+The last value of a cell shows under it. By default that is text, what `print()`
+writes in the console. With jupyter.display, data frames, tibbles and matrices show
+as tables, and HTML as HTML. There is nothing to add to JupyterLab.
+
+Attach it in the first cell of the notebook, here with dplyr for the examples:
+
+```{r}
+library(jupyter.display)
+library(dplyr, warn.conflicts = FALSE)
+```
+
+## Data frames
+
+A table has its dimensions above it, and the type of each column under its name:
+
+```{r}
+head(mtcars)
+```
+
+```{r, echo = FALSE, eval = TRUE}
+jupyter.pkgdown::jupyterlab_screenshot(
+  "figures/data-frame-light.png",
+  dark = "figures/data-frame-dark.png",
+  alt = "A notebook cell with head(mtcars). Under it, a table titled A data frame: 6 × 11, with the names of the cars in bold, and the type dbl under each column name"
+)
+```
+
+A large data frame shows its first and last rows, and columns: 60 rows and 20
+columns at most, unless you choose otherwise with `display_options()`:
+
+```{r}
+display_options("data.frame", max_rows = 8)
+
+starwars |>
+  select(name, height, mass, species, homeworld)
+```
+
+```{r, echo = FALSE, eval = TRUE}
+jupyter.pkgdown::jupyterlab_screenshot(
+  "figures/large-light.png",
+  dark = "figures/large-dark.png",
+  alt = "The starwars tibble, 87 × 5, with its first four and last four rows, and a row of vertical dots between them"
+)
+```
+
+Tibbles have no row names, and say how they are grouped:
+
+```{r}
+starwars |>
+  filter(!is.na(mass)) |>
+  group_by(species) |>
+  select(species, name, mass)
+```
+
+```{r, echo = FALSE, eval = TRUE}
+jupyter.pkgdown::jupyterlab_screenshot(
+  "figures/grouped-light.png",
+  dark = "figures/grouped-dark.png",
+  alt = "A tibble of 59 rows and 3 columns, whose title has a second line: Groups: species [32]"
+)
+```
+
+## Matrices
+
+A matrix has one type, which goes in the title:
+
+```{r}
+cars <- cor(mtcars[c("mpg", "cyl", "disp", "hp", "wt")])
+round(cars, 2)
+```
+
+```{r, echo = FALSE, eval = TRUE}
+jupyter.pkgdown::jupyterlab_screenshot(
+  "figures/matrix-light.png",
+  dark = "figures/matrix-dark.png",
+  alt = "A table titled A matrix: 5 × 5 of type dbl, with the correlations of five variables of mtcars, and their names on both sides"
+)
+```
+
+## HTML
+
+Tags made with [htmltools](https://rstudio.github.io/htmltools/) show as the page
+they describe, with the style sheets and scripts they depend on. Each is isolated
+from the rest of the notebook: its styles don't change your other cells.
+
+```{r}
+library(htmltools)
+
+div(
+  style = "padding: 1em; border-radius: 8px; background: #1b6ca8; color: white",
+  h2("32 cars", style = "margin-top: 0"),
+  p("The most frugal: ", strong(rownames(mtcars)[which.max(mtcars$mpg)]))
+)
+```
+
+```{r, echo = FALSE, eval = TRUE}
+jupyter.pkgdown::jupyterlab_screenshot(
+  "figures/html-light.png",
+  dark = "figures/html-dark.png",
+  alt = "A cell that makes a div with htmltools. Under it, a blue panel with rounded corners says 32 cars, and which one is the most frugal"
+)
+```
+
+## gt tables
+
+[gt](https://gt.rstudio.com) makes tables to present. A cell that ends with one shows
+it as gt draws it, isolated in the same way:
+
+```{r}
+library(gt)
+
+head(mtcars[c("mpg", "cyl", "hp", "wt")], 4) |>
+  gt(rownames_to_stub = TRUE) |>
+  tab_header(title = "Four cars", subtitle = "Motor Trend, 1974") |>
+  cols_label(mpg = "Miles per gallon", cyl = "Cylinders", hp = "Horsepower") |>
+  data_color(columns = mpg, palette = "Blues")
+```
+
+```{r, echo = FALSE, eval = TRUE}
+jupyter.pkgdown::jupyterlab_screenshot(
+  "figures/gt-light.png",
+  dark = "figures/gt-dark.png",
+  alt = "A gt table with the title Four cars and the subtitle Motor Trend, 1974. The cells of the first column, miles per gallon, are in shades of blue"
+)
+```
+
+## Choose what shows
+
+Each class can be turned off, to see its text, and on again:
+
+```{r}
+display_disable("data.frame")
+head(mtcars, 3)
+```
+
+```{r}
+display_enable("data.frame")
+head(mtcars, 3)
+```
+
+```{r, echo = FALSE, eval = TRUE}
+jupyter.pkgdown::jupyterlab_screenshot(
+  "figures/switch-light.png",
+  dark = "figures/switch-dark.png",
+  alt = "Two cells with head(mtcars, 3). After display_disable(), it shows as text, as in the console. After display_enable(), as a table"
+)
+```
+
+Turn off all tables with `display_disable(group = "tables")`, and everything with
+`options(jupyter.display = FALSE)`. These choices last until the kernel restarts:
+put them in the first cell to keep them with the notebook.
+
+Some values stay text, as their `print()` says more than a table would: the tables of
+`anova()`, with their significance codes, and time series, with their dates.
+
+## Your own way
+
+A class can have several representations. This one is for correlations, and gives
+each cell of a matrix the color of its value. It is a function that returns the
+representations of its first argument, in a list named by their formats:
+
+```{r}
+correlations <- function(x, mimetypes, ...) {
+  colors <- hcl.colors(201, "Blue-Red 3")[round(x * 100) + 101]
+  dim(colors) <- dim(x)
+  cell <- function(i, j) {
+    style <- paste0(
+      "padding: 0.6em 1em; color: ", if (abs(x[i, j]) > 0.6) "white" else "black",
+      "; background: ", colors[i, j]
+    )
+    tags$td(style = style, sprintf("%.2f", x[i, j]))
+  }
+  row <- function(i) {
+    tags$tr(tags$th(rownames(x)[i]), lapply(seq_len(ncol(x)), \(j) cell(i, j)))
+  }
+  table <- tags$table(
+    tags$tr(tags$th(), lapply(colnames(x), tags$th)),
+    lapply(seq_len(nrow(x)), row)
+  )
+  list(data = list("text/html" = as.character(table)))
+}
+
+display_provide(
+  "matrix",
+  name = "correlations",
+  description = "Correlations, as colored cells",
+  mime_bundle = correlations
+)
+```
+
+`display_provide()` offers it, and changes nothing yet. Choose it with `display_use()`:
+
+```{r}
+display_use("matrix", "correlations")
+cars
+```
+
+```{r, echo = FALSE, eval = TRUE}
+jupyter.pkgdown::jupyterlab_screenshot(
+  "figures/correlations-light.png",
+  dark = "figures/correlations-dark.png",
+  alt = "The same correlations, as colored cells: from dark blue for the negative ones to dark red for the positive ones"
+)
+```
+
+It is now how matrices show in this notebook. `display_use("matrix", NULL)` goes back
+to the table.
+
+A package can offer representations in the same way, for the people who use it to
+choose: see `display_provide()`. For a class of your own, write hera's methods
+instead: see
+[Representations](https://paon.science/hera/articles/representations.html) in hera.
+
+## What is available
+
+`display_methods()` lists the classes that jupyter.display represents, and the
+representations of each. Here matrices have two, with the one added above, which is
+the one used:
+
+```{r}
+display_methods()[c("class", "provider", "used", "description")]
+```
+
+```{r, echo = FALSE, eval = TRUE}
+jupyter.pkgdown::jupyterlab_screenshot(
+  "figures/methods-light.png",
+  dark = "figures/methods-dark.png",
+  alt = "A table with a row for each representation: data.frame, matrix twice, shiny.tag, shiny.tag.list, gt_tbl and gt_group. For matrix, the provider correlations is used, and table is not"
+)
+```
+
+It has more columns, such as the package that provides each representation, its
+options, and whether the class is on: see `display_methods()`.

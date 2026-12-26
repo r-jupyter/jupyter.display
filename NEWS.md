@@ -1,6 +1,7 @@
-# jupyter.display (development version)
+# jupyter.display 0.1.0
 
-* jupyter.display needs R 4.6.0 or later, as hera and xeus-r do.
+First release: rich representations of everyday R values in Jupyter
+notebooks, for xeus-r 1.0.0 and hera 1.0.0. It needs R 4.6.0 or later.
 
 * `display_enable()`, `display_disable()`, `display_reset()` and
   `display_options()` splice lists with `!!!`, such as
@@ -49,3 +50,14 @@
 * htmltools tags are standalone HTML pages, with their HTML dependencies
   inlined, shown isolated in the notebook. These methods move from hera
   (r-jupyter/hera#37).
+
+* `anova()` tables and multivariate time series stay text, as their
+  `print()` says more than a table: `display_enable("anova")` and
+  `display_enable("mts")` make them tables.
+
+* gt tables, and groups of them, are represented as HTML, shown isolated.
+  Without jupyter.display they open in a browser, and the cell shows nothing.
+  `display_disable(group = "gt")` turns them off.
+
+* htmltools tags marked with `htmltools::browsable()` have a text
+  representation, and no longer open in a browser as well.

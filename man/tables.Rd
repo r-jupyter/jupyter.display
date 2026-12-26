@@ -52,6 +52,14 @@ example, the types of their columns \code{\link[pillar:type_sum]{pillar::type_su
 These are methods of \code{\link[hera:mime_bundle]{hera::mime_bundle()}} and \code{\link[hera:mime_types]{hera::mime_types()}},
 registered when jupyter.display is loaded.
 }
+\section{Text only}{
+
+Some objects are data frames or matrices whose \code{print()} says more than a
+table would: \code{anova()} tables, with their heading and significance codes,
+and multivariate time series, with their dates. They stay text, unless
+turned on with \code{display_enable("anova")} or \code{display_enable("mts")}.
+}
+
 \section{Opt in}{
 
 Tables change how every data frame shows, which is what attaching

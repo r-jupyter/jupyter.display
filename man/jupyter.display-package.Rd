@@ -8,7 +8,7 @@
 \description{
 \if{html}{\figure{logo.svg}{options: style='float: right' alt='logo' width='120'}}
 
-Represent everyday R values in 'Jupyter' notebooks run by the 'xeus-r' kernel, as frontends such as 'JupyterLab' show them richly: data frames and matrices as tables, and 'htmltools' tags as 'HTML'. The representations are methods of the generics of the 'hera' package, and need no frontend extension. Without the package, values show as print() writes them.
+Represent everyday R values in 'Jupyter' notebooks run by the 'xeus-r' kernel, as frontends such as 'JupyterLab' show them richly: data frames and matrices as tables, and 'htmltools' tags and 'gt' tables as 'HTML'. The representations are methods of the generics of the 'hera' package, and need no frontend extension. Without the package, values show as print() writes them.
 }
 \seealso{
 Useful links:

@@ -12,6 +12,7 @@ reference:
     contents:
       - tables
       - tags
+      - gt
       - display_methods
       - display_enable
       - display_options
@@ -20,3 +21,9 @@ reference:
     contents:
       - display_use
       - display_provide
+
+articles:
+  - title: Articles
+    navbar: ~
+    contents:
+      - articles/tables

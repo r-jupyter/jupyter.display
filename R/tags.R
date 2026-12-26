@@ -60,6 +60,10 @@ mime_bundle.shiny.tag <- function(x, mimetypes = mime_types(x), ...) {
   if (is.null(provider)) {
     return(NextMethod())
   }
+  if (htmltools::is.browsable(x)) {
+    # print() would open them in a browser, and write nothing.
+    return(hera::mime_bundle(htmltools::browsable(x, FALSE), mimetypes))
+  }
   bundle <- NextMethod(mimetypes = intersect(mimetypes, "text/plain"))
   provided_bundle(bundle, provider, "shiny.tag", x, mimetypes)
 }
@@ -70,6 +74,10 @@ mime_bundle.shiny.tag.list <- function(x, mimetypes = mime_types(x), ...) {
   provider <- provider_in_use("shiny.tag.list", x)
   if (is.null(provider)) {
     return(NextMethod())
+  }
+  if (htmltools::is.browsable(x)) {
+    # print() would open them in a browser, and write nothing.
+    return(hera::mime_bundle(htmltools::browsable(x, FALSE), mimetypes))
   }
   bundle <- NextMethod(mimetypes = intersect(mimetypes, "text/plain"))
   provided_bundle(bundle, provider, "shiny.tag.list", x, mimetypes)
@@ -91,7 +99,7 @@ html_page <- function(x) {
     character(1)
   )
 
-  paste(
+  valid_utf8(paste(
     "<!doctype html>",
     "<html>",
     "<head>",
@@ -104,7 +112,7 @@ html_page <- function(x) {
     "</body>",
     "</html>",
     sep = "\n"
-  )
+  ))
 }
 
 # Script and stylesheet tags for an HTML dependency. Files are inlined as

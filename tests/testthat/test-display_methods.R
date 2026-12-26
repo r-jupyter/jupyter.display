@@ -4,7 +4,9 @@ examples <- function() {
     data.frame = data.frame(x = 1),
     matrix = diag(2),
     shiny.tag = htmltools::p("a"),
-    shiny.tag.list = htmltools::tagList(htmltools::p("a"))
+    shiny.tag.list = htmltools::tagList(htmltools::p("a")),
+    gt_tbl = gt::gt(data.frame(x = 1)),
+    gt_group = gt::gt_group(gt::gt(data.frame(x = 1)))
   )
 }
 
@@ -13,6 +15,7 @@ local_all <- function(value, .local_envir = parent.frame()) {
 }
 
 test_that("the methods registered are those listed, for both generics", {
+  skip_if_not_installed("gt")
   registered <- getNamespaceInfo("jupyter.display", "S3methods")
   listed <- display_methods()$class
 
@@ -24,6 +27,7 @@ test_that("the methods registered are those listed, for both generics", {
 })
 
 test_that("each class has the MIME types listed when on", {
+  skip_if_not_installed("gt")
   local_all(TRUE)
   methods <- display_methods()
   expect_true(all(methods$enabled))
@@ -37,6 +41,7 @@ test_that("each class has the MIME types listed when on", {
 })
 
 test_that("each class is text only when off", {
+  skip_if_not_installed("gt")
   local_all(FALSE)
   methods <- display_methods()
   expect_false(any(methods$enabled))
@@ -123,7 +128,7 @@ test_that("display_enable() and display_disable() return what they replace", {
 test_that("display_group() gives the classes of a group", {
   expect_identical(display_group("tables"), c("data.frame", "matrix"))
   expect_identical(display_group("tags"), c("shiny.tag", "shiny.tag.list"))
-  expect_setequal(unique(display_methods()$group), c("tables", "tags"))
+  expect_setequal(unique(display_methods()$group), c("tables", "tags", "gt"))
   for (group in unique(display_methods()$group)) {
     methods <- display_methods()
     expect_identical(
@@ -150,8 +155,18 @@ test_that("groups are turned on or off together, with classes", {
   expect_true(display_enabled("shiny.tag"))
 
   display_reset(group = "tables")
-  older <- display_disable("shiny.tag", group = c("tables", "tags"))
-  expect_named(older, c("shiny.tag", "data.frame", "matrix", "shiny.tag.list"))
+  older <- display_disable("shiny.tag", group = c("tables", "tags", "gt"))
+  expect_named(
+    older,
+    c(
+      "shiny.tag",
+      "data.frame",
+      "matrix",
+      "shiny.tag.list",
+      "gt_tbl",
+      "gt_group"
+    )
+  )
   expect_false(any(display_methods()$enabled))
   display_restore(older)
 
@@ -169,7 +184,7 @@ test_that("display_options() gives the options, by class", {
   expect_identical(display_options("shiny.tag"), list(shiny.tag = list()))
   expect_identical(
     display_methods()$options,
-    c("max_rows, max_cols", "max_rows, max_cols", "", "")
+    c(rep("max_rows, max_cols", 2), rep("", 4))
   )
 })
 
