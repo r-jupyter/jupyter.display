@@ -152,5 +152,13 @@ representations <- list(
     ),
     opt_in = FALSE,
     render = function(x, mimetypes, options) page_bundle(x)
+  ),
+  gt = list(
+    classes = c("gt_tbl", "gt_group"),
+    provider = "page",
+    mime_types = "text/html",
+    description = "Standalone HTML page, shown isolated",
+    opt_in = FALSE,
+    render = function(x, mimetypes, options) gt_bundle(x)
   )
 )

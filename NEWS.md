@@ -54,3 +54,10 @@ notebooks, for xeus-r 1.0.0 and hera 1.0.0. It needs R 4.6.0 or later.
 * `anova()` tables and multivariate time series stay text, as their
   `print()` says more than a table: `display_enable("anova")` and
   `display_enable("mts")` make them tables.
+
+* gt tables, and groups of them, are represented as HTML, shown isolated.
+  Without jupyter.display they open in a browser, and the cell shows nothing.
+  `display_disable(group = "gt")` turns them off.
+
+* htmltools tags marked with `htmltools::browsable()` have a text
+  representation, and no longer open in a browser as well.

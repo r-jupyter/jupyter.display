@@ -8,11 +8,11 @@
 Rich representations of everyday R values in Jupyter notebooks, through
 the [xeus-r](https://github.com/jupyter-xeus/xeus-r) kernel: data frames,
 tibbles and matrices as tables, and
-[htmltools](https://rstudio.github.io/htmltools/) tags as HTML. Without it,
+[htmltools](https://rstudio.github.io/htmltools/) tags and
+[gt](https://gt.rstudio.com) tables as HTML. Without it,
 values show as `print()` writes them.
 
-> [!NOTE]
-> Experimental, and not released yet. It needs xeus-r 1.0.0 and hera 1.0.0.
+It needs xeus-r 1.0.0 and hera 1.0.0, or later.
 
 ```r
 library(jupyter.display)
@@ -20,6 +20,9 @@ library(jupyter.display)
 head(mtcars)
 htmltools::tags$p("Hello ", htmltools::tags$b("world"))
 ```
+
+[Tables and HTML in notebooks](https://paon.science/jupyter.display/articles/tables.html)
+shows what they look like in JupyterLab.
 
 The representations are methods of the generics of
 [hera](https://github.com/r-jupyter/hera), `mime_bundle()` and
