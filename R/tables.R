@@ -20,6 +20,12 @@
 #' These are methods of [hera::mime_bundle()] and [hera::mime_types()],
 #' registered when jupyter.display is loaded.
 #'
+#' @section Text only:
+#' Some objects are data frames or matrices whose `print()` says more than a
+#' table would: `anova()` tables, with their heading and significance codes,
+#' and multivariate time series, with their dates. They stay text, unless
+#' turned on with `display_enable("anova")` or `display_enable("mts")`.
+#'
 #' @section Opt in:
 #' Tables change how every data frame shows, which is what attaching
 #' jupyter.display, or jupyter, is for. A package that loads jupyter.display
@@ -161,6 +167,12 @@ pillar_caption <- function(x) {
 # The text of each element of a column, as pillar formats it when a tibble
 # prints, without its terminal styles and the spaces that align it.
 format_pillar <- function(x) {
+  if (is.data.frame(x) || is.matrix(x)) {
+    return(format_column(x))
+  }
+  if (is.character(x) && !is.object(x)) {
+    x <- valid_utf8(x)
+  }
   local_pillar_html()
   shaft <- pillar::pillar_shaft(x)
   text <- as.character(format(shaft, width = pillar::get_max_extent(shaft)))
@@ -180,7 +192,9 @@ matrix_html <- function(x, options) {
 
   values <- x[rows$index, cols$index, drop = FALSE]
   cells <- matrix(character(), nrow = nrow(values), ncol = ncol(values))
-  cells[] <- if (is.character(values)) {
+  cells[] <- if (is.list(values)) {
+    vapply(values, format_list_element, character(1))
+  } else if (is.character(values)) {
     ifelse(is.na(values), "NA", values)
   } else {
     trimws(format(values))
@@ -214,19 +228,25 @@ html_table <- function(
   types = NULL,
   row_names = NULL
 ) {
-  escape <- function(x) htmltools::htmlEscape(x)
+  escape <- function(x) htmltools::htmlEscape(valid_utf8(as.character(x)))
   corner <- if (!is.null(row_names)) "<th></th>"
 
   head_row <- function(x) {
     paste0(
       "<tr>",
       corner,
-      paste0('<th scope="col">', escape(x), "</th>", collapse = ""),
+      paste0(
+        '<th scope="col">',
+        escape(x),
+        "</th>",
+        collapse = "",
+        recycle0 = TRUE
+      ),
       "</tr>"
     )
   }
 
-  thead <- if (!is.null(header) || !is.null(types)) {
+  thead <- if (ncol(cells) > 0L && (!is.null(header) || !is.null(types))) {
     paste0(
       "<thead>\n",
       if (!is.null(header)) paste0(head_row(header), "\n"),
@@ -243,7 +263,13 @@ html_table <- function(
         if (!is.null(row_names)) {
           paste0('<th scope="row">', escape(row_names[[i]]), "</th>")
         },
-        paste0("<td>", escape(cells[i, ]), "</td>", collapse = ""),
+        paste0(
+          "<td>",
+          escape(cells[i, ]),
+          "</td>",
+          collapse = "",
+          recycle0 = TRUE
+        ),
         "</tr>"
       )
     },
@@ -322,17 +348,40 @@ slice_rows <- function(x, index) {
 
 # The text of each element of a column.
 format_column <- function(x) {
-  if (is.data.frame(x) || is.matrix(x)) {
-    values <- as.matrix(format(x))
+  if (is.data.frame(x)) {
+    if (!ncol(x)) {
+      return(rep("", nrow(x)))
+    }
+    # By column, as format() of a tibble is the text of its print().
+    columns <- unname(lapply(as.list(x), format_column))
+    return(do.call(paste, c(columns, sep = ", ")))
+  }
+  if (is.matrix(x)) {
+    values <- format(x)
     return(unname(apply(values, 1, paste, collapse = ", ")))
   }
   if (is.list(x)) {
+    # Vectors made of lists, such as date-times in POSIXlt and sf's
+    # geometries, have a format() method with a text for each element.
+    text <- if (is.object(x)) tryCatch(format(x), error = function(cnd) NULL)
+    if (is.character(text) && length(text) == length(x)) {
+      return(trimws(valid_utf8(text)))
+    }
     return(vapply(x, format_list_element, character(1), USE.NAMES = FALSE))
   }
   if (is.character(x) && !is.object(x)) {
     return(ifelse(is.na(x), "NA", x))
   }
-  trimws(format(x))
+  trimws(valid_utf8(format(x)))
+}
+
+# Text that isn't valid in its encoding would be invalid JSON, and the kernel
+# couldn't send it: its bytes show instead, as <e9>.
+valid_utf8 <- function(x) {
+  x <- enc2utf8(x)
+  bad <- !validUTF8(x)
+  x[bad] <- iconv(x[bad], "UTF-8", "UTF-8", sub = "byte")
+  x
 }
 
 format_list_element <- function(x) {

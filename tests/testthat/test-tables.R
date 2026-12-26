@@ -237,3 +237,77 @@ test_that("data frames are still formatted with format()", {
     fixed = TRUE
   )
 })
+
+test_that("nested columns of tibbles are formatted, as those of data frames", {
+  skip_if_not_installed("tibble")
+  local_display(TRUE, "data.frame")
+  x <- tibble::tibble(
+    d = tibble::tibble(a = 1:2, b = 3:4),
+    m = matrix(5:8, 2)
+  )
+  html <- html_of(x)
+  expect_match(html, "<td>1, 3</td><td>5, 7</td>", fixed = TRUE)
+})
+
+test_that("vectors made of lists show their values", {
+  local_display(TRUE, "data.frame")
+  x <- data.frame(x = 1:2)
+  x$t <- as.POSIXlt(c("2020-01-01", "2021-02-03"), tz = "UTC")
+  expect_match(html_of(x), "<td>2021-02-03</td>", fixed = TRUE)
+
+  # Without a text for each element, their types show.
+  registerS3method("format", "jd_list", function(x, ...) "one")
+  x <- structure(list(1:2, "a"), class = "jd_list")
+  expect_identical(format_column(x), c("<int [2]>", "a"))
+})
+
+test_that("text in another encoding is valid UTF-8", {
+  local_display(TRUE)
+  bad <- "\xe9abc"
+  latin1 <- iconv("caf\u00e9", "UTF-8", "latin1")
+  values <- list(
+    data.frame(x = bad),
+    data.frame(x = factor(bad)),
+    stats::setNames(data.frame(1), bad),
+    matrix(bad),
+    htmltools::p(bad)
+  )
+  if (requireNamespace("tibble", quietly = TRUE)) {
+    values <- c(values, list(tibble::tibble(x = bad)))
+  }
+  for (value in values) {
+    html <- html_of(value)
+    expect_true(validUTF8(html))
+    expect_match(html, "abc")
+  }
+  expect_match(html_of(data.frame(x = latin1)), "caf\u00e9", fixed = TRUE)
+  expect_match(html_of(matrix(bad)), "&lt;e9&gt;abc", fixed = TRUE)
+})
+
+test_that("without columns, there are no cells", {
+  local_display(TRUE, group = "tables")
+  html <- html_of(data.frame(row.names = 1:2))
+  expect_no_match(html, "<td>", fixed = TRUE)
+  expect_no_match(html, "<thead>", fixed = TRUE)
+  expect_match(html, "2 \u00d7 0", fixed = TRUE)
+  expect_no_match(html_of(matrix(0, 2, 0)), "<td>", fixed = TRUE)
+})
+
+test_that("matrices of lists summarise their elements", {
+  local_display(TRUE, "matrix")
+  html <- html_of(matrix(list(1, "a", NULL, mtcars), 2))
+  expect_match(html, "<td>&lt;df [32 \u00d7 11]&gt;</td>", fixed = TRUE)
+  expect_match(html, "<td>NULL</td>", fixed = TRUE)
+})
+
+test_that("anova tables and time series stay text, unless turned on", {
+  local_display(TRUE, group = "tables")
+  tab <- stats::anova(stats::lm(mpg ~ wt, mtcars))
+  series <- stats::ts(matrix(1:6, 3), start = 2000)
+  expect_identical(mime_types(tab), "text/plain")
+  expect_identical(mime_types(series), "text/plain")
+
+  local_display(TRUE, c("anova", "mts"))
+  expect_match(html_of(tab), "<table", fixed = TRUE)
+  expect_match(html_of(series), "<table", fixed = TRUE)
+})

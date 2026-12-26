@@ -17,7 +17,8 @@
 #' Whether a representation is on is, in order:
 #'
 #' 1. as `display_enable()` or `display_disable()` set it for the first of
-#'    its classes that has a setting, in the order of `class(x)`;
+#'    its classes that has a setting, in the order of `class(x)`. `anova` and
+#'    `mts` are off unless set, as their `print()` says more than a table;
 #' 2. as the `jupyter.display` option says, `TRUE` or `FALSE`, for all
 #'    classes;
 #' 3. on, or for an opt-in representation (`display_methods()$opt_in`), on
@@ -341,6 +342,9 @@ display_enabled <- function(class, x = NULL) {
   setting <- NA
   for (cls in lineage(class, x)) {
     setting <- the$enabled[[cls]] %||% NA
+    if (is.na(setting) && cls %in% text_classes) {
+      setting <- FALSE
+    }
     if (!is.na(setting)) {
       break
     }
@@ -353,6 +357,10 @@ display_enabled <- function(class, x = NULL) {
   }
   !class_opt_in(class) || is_attached()
 }
+
+# Subclasses whose print() says more than their table, off unless turned on:
+# the heading and significance codes of anova(), the dates of time series.
+text_classes <- c("anova", "mts")
 
 # The classes whose settings apply to `x`, represented by the method for
 # `class`: its own, most specific first, then `class`.

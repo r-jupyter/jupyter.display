@@ -91,7 +91,7 @@ html_page <- function(x) {
     character(1)
   )
 
-  paste(
+  valid_utf8(paste(
     "<!doctype html>",
     "<html>",
     "<head>",
@@ -104,7 +104,7 @@ html_page <- function(x) {
     "</body>",
     "</html>",
     sep = "\n"
-  )
+  ))
 }
 
 # Script and stylesheet tags for an HTML dependency. Files are inlined as
