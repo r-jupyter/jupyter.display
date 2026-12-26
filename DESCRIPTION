@@ -1,6 +1,6 @@
 Package: jupyter.display
 Title: Rich Representations of Everyday R Values in 'Jupyter'
-Version: 0.1.0
+Version: 0.1.0.9000
 Authors@R: c(
     person("Romain", "François", email = "romain@tada.science",
         role = c("aut", "cre")),

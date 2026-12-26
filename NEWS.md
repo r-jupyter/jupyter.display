@@ -1,3 +1,5 @@
+# jupyter.display (development version)
+
 # jupyter.display 0.1.0
 
 First release: rich representations of everyday R values in Jupyter
