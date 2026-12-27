@@ -27,3 +27,4 @@ articles:
     navbar: ~
     contents:
       - articles/tables
+      - articles/panel

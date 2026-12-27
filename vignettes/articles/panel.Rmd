@@ -1,0 +1,142 @@
+---
+title: "Choosing how values show, in JupyterLab"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
+```
+
+[Tables and HTML in notebooks](tables.html) changes how values show with functions, such
+as `display_disable()` and `display_options()`. With
+[jupyterlab-r-display](https://github.com/r-jupyter/jupyterlab-r-display), a JupyterLab
+extension, a panel makes the same choices, next to the notebook.
+
+The extension is optional: without it, values show the same, and the functions do all
+that the panel does.
+
+## Open the panel
+
+Attach jupyter.display in the notebook, as usual:
+
+```{r}
+library(jupyter.display)
+```
+
+Then click the table icon on the right side of JupyterLab. The **Display** panel lists
+the classes that jupyter.display represents, by group, with what each one shows and what
+you can change:
+
+```{r, echo = FALSE, eval = TRUE}
+jupyter.pkgdown::jupyterlab_screenshot(
+  "figures/panel-overview-light.png",
+  dark = "figures/panel-overview-dark.png",
+  alt = "A notebook with a data frame shown as a table. On the right, the Display panel lists data.frame and matrix, in the group tables, each with a ticked checkbox, a description, and the options max_rows and max_cols"
+)
+```
+
+Classes marked *opt-in* are those of R itself: they are represented because the notebook
+attached jupyter.display.
+
+The panel is about the notebook or console you are in: go to another one, and the panel shows
+the choices made there. Until jupyter.display is loaded, it says that there is nothing to
+show.
+
+## Turn a class off
+
+Untick a class to show its values as text, as in the console, and tick it to have its
+representation again:
+
+```{r, echo = FALSE, eval = TRUE}
+jupyter.pkgdown::jupyterlab_screenshot(
+  "figures/panel-off-light.png",
+  dark = "figures/panel-off-dark.png",
+  alt = "In the Display panel, data.frame is unticked. In the notebook, head(mtcars) shows as text"
+)
+```
+
+A choice applies to the cells that you run after it. What the notebook shows already
+doesn't change: run the cell again.
+
+## Change an option
+
+Type a value and press Enter. Here, tables of data frames have 8 rows at most:
+
+```{r, echo = FALSE, eval = TRUE}
+jupyter.pkgdown::jupyterlab_screenshot(
+  "figures/panel-options-light.png",
+  dark = "figures/panel-options-dark.png",
+  alt = "In the Display panel, max_rows of data.frame is 8, and next to it, default 60. In the notebook, a data frame of 32 rows shows its first four and last four rows"
+)
+```
+
+The panel shows the default next to a value that differs. Empty the field to go back to
+it. If R refuses a value, such as 0 rows, the option doesn't change, and the panel says
+why.
+
+## Choose a representation
+
+When a class has several representations, the panel has a list of them. This is the one
+for correlations that [Tables and HTML in notebooks](tables.html#your-own-way) adds with
+`display_provide()`:
+
+```{r, echo = FALSE, eval = TRUE}
+jupyter.pkgdown::jupyterlab_screenshot(
+  "figures/panel-providers-light.png",
+  dark = "figures/panel-providers-dark.png",
+  alt = "In the Display panel, the list under matrix is set to correlations. In the notebook, a matrix of correlations shows as cells colored from dark blue, for the negative ones, to dark red, for the positive ones"
+)
+```
+
+A representation may not follow the options of its class: this one shows every row,
+whatever `max_rows` says.
+
+## Go back
+
+**Reset**, next to the name of a class, drops all that you chose for it. It shows once
+there is something to drop.
+
+## With code
+
+Point at a checkbox to see the function that does the same, such as
+`display_disable("matrix")`:
+
+| In the panel | In code |
+| --- | --- |
+| Untick, or tick | `display_disable("matrix")`, `display_enable("matrix")` |
+| Change an option | `display_options("data.frame", max_rows = 8)` |
+| Choose a representation | `display_use("matrix", "correlations")` |
+
+The panel follows what code does, too. Only code can give a subclass settings of its own.
+The panel then lists it under **Subclasses**, where you can reset it. Here, tibbles show
+as text, and other data frames as tables:
+
+```{r, echo = FALSE, eval = TRUE}
+jupyter.pkgdown::jupyterlab_screenshot(
+  "figures/panel-subclass-light.png",
+  dark = "figures/panel-subclass-dark.png",
+  alt = "A first cell calls display_disable() for tbl_df. Under it, a tibble shows as text, and a data frame as a table. In the Display panel, a section titled Subclasses lists tbl_df, text only, with a Reset button"
+)
+```
+
+## How long choices last
+
+They last until the kernel restarts, whether they come from the panel or from code. To
+keep one with the notebook, write it in the first cell: it then applies for everyone who
+runs the notebook, with the extension or without it.
+
+While a cell runs, R can't answer. A choice made then waits, and so do the panel's
+controls, until the cell is done.
+
+## Install it
+
+```{r, echo = FALSE, eval = TRUE}
+jupyter.pkgdown::extension_card("jupyter.display")
+```
+
+On conda-forge, the extension comes with jupyter.display and the kernel.
+`jupyter::jupyter_sitrep()` says whether JupyterLab has it.
+
+R and the extension talk over a comm, `r-jupyter.display`, with a versioned protocol. The
+extension defines it, in
+[PROTOCOL.md](https://github.com/r-jupyter/jupyterlab-r-display/blob/main/PROTOCOL.md):
+other kernels and frontends can speak it.
