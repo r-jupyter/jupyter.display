@@ -10,6 +10,11 @@ The last value of a cell shows under it. By default that is text, what `print()`
 writes in the console. With jupyter.display, data frames, tibbles and matrices show
 as tables, and HTML as HTML. There is nothing to add to JupyterLab.
 
+Try it in your browser, with nothing to install:
+
+[Open in JupyterLite](https://paon.science/notebooks/1.0.0/lab/index.html?path=tables.ipynb){.btn .btn-primary}
+[Open in Notebook.link](https://notebook.link/github/r-jupyter/notebooks/commit/a69a1c92b03a30a3cf50a9818e3ca307601c54fe/?path=1.0.0/files/tables.ipynb){.btn .btn-outline-primary}
+
 Attach it in the first cell of the notebook, here with dplyr for the examples:
 
 ```{r}
