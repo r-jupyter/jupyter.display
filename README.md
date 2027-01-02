@@ -68,6 +68,21 @@ is optional: without it, values show the same.
 
 ## Installation
 
+jupyter.display is on conda-forge, as `r-jupyter.display`. With
+[Pixi](https://pixi.sh), in a project that uses conda-forge:
+
+```bash
+pixi add xeus-r jupyterlab r-jupyter.display
+```
+
+or with conda:
+
+```bash
+conda install -c conda-forge xeus-r jupyterlab r-jupyter.display
+```
+
+For the development version, from R:
+
 ```r
 pak::pak("r-jupyter/jupyter.display")
 ```

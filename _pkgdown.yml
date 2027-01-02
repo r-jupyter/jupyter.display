@@ -22,6 +22,11 @@ reference:
       - display_use
       - display_provide
 
+news:
+  releases:
+    - text: "Version 0.1.0"
+      href: https://paon.science/blog/posts/2026-12-28-jupyter-display-0.1.0/
+
 articles:
   - title: Articles
     navbar: ~
