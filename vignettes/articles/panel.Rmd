@@ -11,8 +11,13 @@ as `display_disable()` and `display_options()`. With
 [jupyterlab-r-display](https://github.com/r-jupyter/jupyterlab-r-display), a JupyterLab
 extension, a panel makes the same choices, next to the notebook.
 
+**The panel is a first attempt, and it might change**: what it shows, how it looks, and even
+whether a panel is the right place for these choices.
+[Tell us](https://github.com/r-jupyter/jupyterlab-r-display/issues) what works for you, and
+what doesn't.
+
 The extension is optional: without it, values show the same, and the functions do all
-that the panel does.
+that the panel does. What you write with them doesn't depend on the panel.
 
 ## Open the panel
 
@@ -88,7 +93,8 @@ jupyter.pkgdown::jupyterlab_screenshot(
 ```
 
 A representation may not follow the options of its class: this one shows every row,
-whatever `max_rows` says.
+whatever `max_rows` says. The panel still shows these options, which is
+[to fix](https://github.com/r-jupyter/jupyterlab-r-display/issues/5).
 
 ## Go back
 
@@ -133,8 +139,9 @@ controls, until the cell is done.
 jupyter.pkgdown::extension_card("jupyter.display")
 ```
 
-On conda-forge, the extension comes with jupyter.display and the kernel.
-`jupyter::jupyter_sitrep()` says whether JupyterLab has it.
+On conda-forge, the extension comes with jupyter.display and the kernel. In a terminal,
+`jupyter labextension list` says whether JupyterLab has it: look for
+`@r-jupyter/jupyterlab-display`.
 
 R and the extension talk over a comm, `r-jupyter.display`, with a versioned protocol. The
 extension defines it, in

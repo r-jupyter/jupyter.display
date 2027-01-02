@@ -64,7 +64,8 @@ The JupyterLab extension
 shows these choices in a panel, and makes them with a click: see [Choosing
 how values show, in
 JupyterLab](https://paon.science/jupyter.display/articles/panel.html). It
-is optional: without it, values show the same.
+is optional: without it, values show the same. It is a first attempt, and
+it might change.
 
 ## Installation
 
@@ -80,6 +81,8 @@ or with conda:
 ```bash
 conda install -c conda-forge xeus-r jupyterlab r-jupyter.display
 ```
+
+For the panel, add `jupyterlab-r-display`, from conda-forge too.
 
 For the development version, from R:
 
